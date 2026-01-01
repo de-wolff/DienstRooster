@@ -73,6 +73,8 @@ namespace ServiceSchedule.UI.Views
             {
                 try
                 {
+                    if (ed.Editor == null || ed.Property == null)
+                        continue;
                     var newVal = ReadValueFromEditor(ed.Property.PropertyType, ed.Editor);
                     if (ed.Property.CanWrite)
                     {
@@ -109,7 +111,8 @@ namespace ServiceSchedule.UI.Views
             // restore editor control values to original snapshot
             foreach (var ed in _editors)
             {
-                SetEditorValue(ed.Editor, ed.OriginalValue);
+                if (ed.Editor != null)
+                    SetEditorValue(ed.Editor, ed.OriginalValue);
             }
         }
 
