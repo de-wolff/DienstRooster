@@ -100,37 +100,37 @@ namespace ServiceSchedule.Model
         }
 
         public uint Year
-        { get => datum.Jaar; set => datum.Jaar = value; }
+        { get => date.Year; set => date.Year = value; }
 
-        public uint Quarter { get => datum.Kwartaal; set => datum.Kwartaal = value; }
+        public uint Quarter { get => date.Quarter; set => date.Quarter = value; }
         public string Title { get { return Path.GetFileNameWithoutExtension(JsonSpecificFileName); } }
 
-        private class Datum
+        private class Date
         {
-            private uint kwartaal;
-            private uint jaar;
+            private uint quarter;
+            private uint year;
 
-            public uint Kwartaal
+            public uint Quarter
             {
-                get => kwartaal;
+                get => quarter;
                 set
                 {
-                    kwartaal = value;
+                    quarter = value;
                 }
             }
 
-            public uint Jaar
+            public uint Year
             {
-                get => jaar;
+                get => year;
                 set
                 {
-                    jaar = value;
+                    year = value;
                 }
             }
         }
 
         // Update the declaration of datum to use the new Datum class
-        private Datum datum { get; set; } = new Datum();
+        private Date date { get; set; } = new Date();
 
         public ServiceData? ServiceData { get => serviceData; set => serviceData = value; }
 
@@ -257,15 +257,15 @@ namespace ServiceSchedule.Model
         private void LoadFromJson()
         {
             using FileStream sw = File.OpenRead(JsonGenericFileName);
-            Datum? date;
+            Date? date;
             try
             {
-                date = JsonSerializer.Deserialize<Datum>(sw, jsonOptions);
+                date = JsonSerializer.Deserialize<Date>(sw, jsonOptions);
             }
             finally
             { sw.Close(); }
             if (date != null)
-                datum = date;
+                this.date = date;
 
             using FileStream sw1 = File.OpenRead(JsonSpecificFileName);
             serviceData = JsonSerializer.Deserialize<ServiceData>(sw1, jsonOptions);
@@ -387,7 +387,7 @@ namespace ServiceSchedule.Model
             baseFile = baseFile.Substring(0, baseFile.Length - Path.GetExtension(baseFile).Length);
             string jsonFile = baseFile + ".json";
             using FileStream sw = File.Create(JsonGenericFileName);
-            await JsonSerializer.SerializeAsync(sw, datum, jsonOptions);
+            await JsonSerializer.SerializeAsync(sw, date, jsonOptions);
             sw.Close();
             using FileStream sw1 = File.Create(JsonSpecificFileName);
             await JsonSerializer.SerializeAsync(sw1, serviceData, jsonOptions);
@@ -405,7 +405,7 @@ namespace ServiceSchedule.Model
             {
                 using ExcelWrapper excelWrapper = new ExcelWrapper();
                 using Workbook? wb = excelWrapper.OpenWorkbookWrapper(ExcelFile);
-                serviceData = wb!.CreateFromExcel(datum.Jaar, datum.Kwartaal);
+                serviceData = wb!.CreateFromExcel(date.Year, date.Quarter);
 
                 if (serviceData != null)
                 {
