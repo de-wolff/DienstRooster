@@ -40,7 +40,7 @@ namespace ServiceSchedule.Model
         public abstract void RaisePropertyChanged(string propertyName);
 
         [JsonIgnore]
-        public string StringValue => ToString();
+        public string? StringValue => ToString();
         /// <summary>
         /// Retrieves a collection of all <see cref="Person"/> instances currently selected for this role.
         /// </summary>

@@ -69,10 +69,12 @@ namespace ServiceSchedule.UI.Views
 
         private void BtnSave_Click(object sender, RoutedEventArgs e)
         {
-            foreach (var ed in _editors)
+            foreach (PropertyEditor ed in _editors)
             {
                 try
                 {
+                    if (ed.Editor == null || ed.Property == null)
+                        continue;
                     var newVal = ReadValueFromEditor(ed.Property.PropertyType, ed.Editor);
                     if (ed.Property.CanWrite)
                     {
@@ -107,9 +109,10 @@ namespace ServiceSchedule.UI.Views
         private void BtnReset_Click(object sender, RoutedEventArgs e)
         {
             // restore editor control values to original snapshot
-            foreach (var ed in _editors)
+            foreach (PropertyEditor ed in _editors)
             {
-                SetEditorValue(ed.Editor, ed.OriginalValue);
+                if (ed.Editor != null)
+                    SetEditorValue(ed.Editor, ed.OriginalValue);
             }
         }
 
