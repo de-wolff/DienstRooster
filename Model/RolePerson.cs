@@ -118,8 +118,6 @@ namespace ServiceSchedule.Model
 
         public RolePerson()
         {
-            RoleDescription = RoleDescription.Default;
-            Service = Service.Default;
         }
 
         public override string ToString()
