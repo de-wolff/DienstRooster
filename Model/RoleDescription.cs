@@ -47,6 +47,7 @@
 
         public RoleDescription()
         { 
+            Role = "Default";
         }
 
         /// <summary>

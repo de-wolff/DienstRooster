@@ -42,6 +42,8 @@ namespace ServiceSchedule.Model
 
         public RoleBinary()
         {
+            Service = Service.Default;
+            RoleDescription = RoleDescription.Default;
         }
 
         public override string ToString()

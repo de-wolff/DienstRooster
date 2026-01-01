@@ -127,6 +127,8 @@ namespace ServiceSchedule.Model
         /// property values.</remarks>
         public RolePersons()
         {
+            Service = Service.Default;
+            RoleDescription = RoleDescription.Default;
         }
 
         public override string ToString()

@@ -104,6 +104,8 @@ namespace ServiceSchedule.Model
 
         public RolePersonsWithCouple()
         {
+            Service = Service.Default;
+            RoleDescription = RoleDescription.Default;
         }
 
         public override string ToString()
