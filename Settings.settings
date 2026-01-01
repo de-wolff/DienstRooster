@@ -1,0 +1,116 @@
+﻿<?xml version='1.0' encoding='utf-8'?>
+<SettingsFile xmlns="http://schemas.microsoft.com/VisualStudio/2004/01/settings" CurrentProfile="(Default)" GeneratedClassNamespace="ServiceSchedule" GeneratedClassName="Settings">
+  <Profiles />
+  <Settings>
+    <Setting Name="BaseFile" Type="System.String" Scope="User">
+      <Value Profile="(Default)">C:\\Users\\micro\\Documents\\Dienstrooster.xlsm</Value>
+    </Setting>
+    <Setting Name="NormalServiceTime" Type="System.TimeSpan" Scope="User">
+      <Value Profile="(Default)">10:00:00</Value>
+    </Setting>
+    <Setting Name="ExcelStartDateCell" Type="System.String" Scope="User">
+      <Value Profile="(Default)">StartDatum</Value>
+    </Setting>
+    <Setting Name="ExcelSheetPersons" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Personen</Value>
+    </Setting>
+    <Setting Name="ExcelSheetServices" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Diensten</Value>
+    </Setting>
+    <Setting Name="ExcelDateColumn" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Datum</Value>
+    </Setting>
+    <Setting Name="ExcelValueColumn" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Waarde</Value>
+    </Setting>
+    <Setting Name="ExcelSheetRoles" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Rollen</Value>
+    </Setting>
+    <Setting Name="CommentsColumn" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Bijzonderheden</Value>
+    </Setting>
+    <Setting Name="DateColumn" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Datum</Value>
+    </Setting>
+    <Setting Name="Salutation" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Beste</Value>
+    </Setting>
+    <Setting Name="Quarter" Type="System.UInt32" Scope="User">
+      <Value Profile="(Default)">1</Value>
+    </Setting>
+    <Setting Name="Year" Type="System.UInt32" Scope="User">
+      <Value Profile="(Default)">2026</Value>
+    </Setting>
+    <Setting Name="DummyEmail" Type="System.String" Scope="User">
+      <Value Profile="(Default)">de-wolff@freedom.nl</Value>
+    </Setting>
+    <Setting Name="Mailbox" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Rooster Lindtse Hof</Value>
+    </Setting>
+    <Setting Name="IsSharedMailbox" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">True</Value>
+    </Setting>
+    <Setting Name="UseDummyEmail" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">False</Value>
+    </Setting>
+    <Setting Name="MailStart" Type="System.String" Scope="User">
+      <Value Profile="(Default)">
+Jij bent nodig in de Lindtse kerk, op éen of meer van de volgende dagen, voor de volgende functies:
+</Value>
+    </Setting>
+    <Setting Name="MailTail" Type="System.String" Scope="User">
+      <Value Profile="(Default)">
+Zou jij binnen een week een reply op deze mail kunnen sturen, waarbij je een A zet achter de datum dat je niet kunt?
+(Of een V achter de datum die je voorkeur heeft?)
+
+Deze email is automatisch aangemaakt, en de antwoorden worden ook automatsch verwerkt.
+Indien je vragen hebt over deze mail, stuur dan een mailtje naar jaap.de.wolff@pkn-zwijndrecht.nl
+
+Met vriendelijke groet,
+Dienstrooster
+</Value>
+    </Setting>
+    <Setting Name="MailSubject" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Rooster </Value>
+    </Setting>
+    <Setting Name="TextQuarter" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Kwartaal</Value>
+    </Setting>
+    <Setting Name="TextYear" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Jaar</Value>
+    </Setting>
+    <Setting Name="TextFile" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Excel file</Value>
+    </Setting>
+    <Setting Name="ButtonNew" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Nieuw rooster</Value>
+    </Setting>
+    <Setting Name="ButtonSendEmail" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Stuur emails</Value>
+    </Setting>
+    <Setting Name="ButtonFillSchedule" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Vul rooster</Value>
+    </Setting>
+    <Setting Name="ButtonCreateExcel" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Maak Excel</Value>
+    </Setting>
+    <Setting Name="SheetRoles" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Rollen</Value>
+    </Setting>
+    <Setting Name="NameColumn" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Naam</Value>
+    </Setting>
+    <Setting Name="EmailColumn" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Email</Value>
+    </Setting>
+    <Setting Name="PhoneColumn" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Telefoon</Value>
+    </Setting>
+    <Setting Name="EmailBody" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Bijgaand het totale dienstrooster van de Lindtse Hof wijkgemeente, alsmede jouw persoonlijke rooster (indien van toepassing).
+Het rooster is gelijk aan de voorgaande versie, maar nu is voor jouw gemak een persoonlijke versie toegevoegd.
+
+Voor de kerkauto zal er de komende tijd nog iets wijzigen</Value>
+    </Setting>
+  </Settings>
+</SettingsFile>

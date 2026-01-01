@@ -1,0 +1,24 @@
+<Window x:Class="ServiceSchedule.UI.Views.SettingsEditor"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Application Settings" Height="700" Width="700" WindowStartupLocation="CenterOwner" ResizeMode="CanResize">
+    <DockPanel Margin="8">
+        <!-- Buttons docked to bottom so they remain visible -->
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" DockPanel.Dock="Bottom" Height="48" Margin="0,8,0,0">
+            <Button x:Name="BtnReset" MinWidth="80" Margin="6,0" Click="BtnReset_Click">
+                <Path Stretch="Uniform" Data="{StaticResource reset}" Stroke="Black"  Fill="Black" Width="32" Height="32" />
+            </Button>
+            <Button x:Name="BtnCancel" MinWidth="80" Margin="6,0" Click="BtnCancel_Click">
+                <Path Stretch="Uniform" Data="{StaticResource cancel}" Stroke="Black"  Fill="Black" Width="32" Height="32" />
+            </Button>
+            <Button x:Name="BtnSave" MinWidth="80" Margin="6,0" Click="BtnSave_Click">
+                <Path Stretch="Uniform" Data="{StaticResource check-bold}" Stroke="Black"  Fill="Black" Width="32" Height="32" />
+            </Button>
+        </StackPanel>
+
+        <!-- Main content fills remaining space -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+            <StackPanel x:Name="FieldsPanel" Margin="4" />
+        </ScrollViewer>
+    </DockPanel>
+</Window>

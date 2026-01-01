@@ -1,0 +1,29 @@
+﻿<UserControl x:Class="ServiceSchedule.UI.Views.DateTimePicker"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:ServiceSchedule"
+             xmlns:views="clr-namespace:ServiceSchedule.UI.Views"
+             xmlns:helpers="clr-namespace:ServiceSchedule.Helpers"
+             mc:Ignorable="d">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <helpers:InvertBoolConverter x:Key="InvertBoolConverter" />
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="2*" />
+            <ColumnDefinition Width="2*" />
+            <ColumnDefinition Width="3*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <DatePicker Grid.ColumnSpan="2" x:Name="CalDisplay" SelectedDate="{Binding SelectedDate, Mode=TwoWay, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type views:DateTimePicker}}}" />
+        <TextBox Grid.Row="1" Grid.Column="0" Name="Hours" Text="{Binding Uren, Mode=TwoWay, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type views:DateTimePicker}}}" />
+        <TextBox Grid.Row="1" Grid.Column="1" Name="Min" Text="{Binding Minuten, Mode=TwoWay, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type views:DateTimePicker}}}" />
+    </Grid>
+</UserControl>
