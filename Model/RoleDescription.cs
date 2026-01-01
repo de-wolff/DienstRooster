@@ -12,6 +12,7 @@
     /// </para></remarks>
     public class RoleDescription
     {
+        public static RoleDescription Default { get; } = new RoleDescription() { Role = "Default" };
         // Name of the role.
         public string Role { get; init; }
 
@@ -45,7 +46,8 @@
         public string? Comment { get; set; }
 
         public RoleDescription()
-        { }
+        { 
+        }
 
         /// <summary>
         /// Attempts to fill the specified service role with one or more persons based on the current role and
