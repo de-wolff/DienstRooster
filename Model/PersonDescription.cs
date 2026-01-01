@@ -4,6 +4,7 @@
     {
         public PersonDescription()
         {
+            Person = Person.Default;
         }
 
         public Person Person { get; init; }

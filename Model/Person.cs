@@ -15,6 +15,11 @@ namespace ServiceSchedule.Model
     public class Person : IComparable<Person>, IEquatable<Person?>
     {
         public static readonly List<Person> emptypersonenlist = new List<Person>();
+        internal static  Person Default { get; } = new Person()
+        {
+            Surname = "Default",
+            Abbreviation = "DEF"
+        };
 
         [JsonIgnore]
         public static List<Person> EmptyPersonenList
@@ -37,6 +42,8 @@ namespace ServiceSchedule.Model
 
         public Person()
         {
+            Surname = string.Empty;
+            Abbreviation = string.Empty;
         }
 
         private string GetName()

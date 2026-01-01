@@ -12,6 +12,7 @@ namespace ServiceSchedule.Model
         private bool _dateModified;
         private bool modified;
         private ObservableCollection<Role> roles = [];
+        internal static Service Default { get; } = new Service();
 
         public Service()
         {
