@@ -99,8 +99,7 @@ namespace ServiceSchedule.UI.Views
                 if (main.SelectedService == null)
                     return;
 
-                var service = main.SelectedService.Row.ItemArray[0] as Service;
-                if (service != null)
+                if (main.SelectedService.Row.ItemArray[0] is Service service)
                 {
                     service.ServiceDataRoles = main.ServiceData?.Roles;
                     var clone = service.Clone();

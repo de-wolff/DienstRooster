@@ -47,8 +47,7 @@ namespace ServiceSchedule.Model
             get
             {
                 ObservableCollection<ServiceRole> result = new ObservableCollection<ServiceRole>();
-                var roles = ServiceDataRoles as IEnumerable<RoleDescription>;
-                if (roles != null)
+                if (ServiceDataRoles is IEnumerable<RoleDescription> roles)
                 {
                     foreach (RoleDescription rd in roles.Reverse())
                     {

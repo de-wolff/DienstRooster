@@ -14,10 +14,18 @@ namespace ServiceSchedule.Helpers
     /// executability, call <see cref="OnCanExecuteChanged"/>. </para> <para> Exceptions thrown by the asynchronous
     /// operation are not observed on the calling thread and may result in unhandled exceptions. Consider handling
     /// exceptions within the provided asynchronous delegate. </para></remarks>
-    internal class AsyncRelayCommand : ICommand
+    /// <remarks>
+    /// Initializes a new instance of the <see cref="AsyncRelayCommand"/> class with the specified asynchronous
+    /// execute action and an optional predicate to determine whether the command can execute.
+    /// </remarks>
+    /// <param name="execute">The asynchronous action to execute when the command is invoked. Cannot be <c>null</c>.</param>
+    /// <param name="canExecute">An optional predicate that determines whether the command can execute. If <see langword="null"/>, the
+    /// command is always considered executable.</param>
+    /// <exception cref="ArgumentNullException">Thrown if <paramref name="execute"/> is <see langword="null"/>.</exception>
+    internal class AsyncRelayCommand(Func<Task> execute, Func<bool>? canExecute) : ICommand
     {
-        private readonly Func<Task> executedMethod;
-        private readonly Func<bool>? canExecuteMethod;
+        private readonly Func<Task> executedMethod = execute ?? throw new ArgumentNullException("execute");
+        private readonly Func<bool>? canExecuteMethod = canExecute;
 
         public event EventHandler? CanExecuteChanged;
         /// <summary>
@@ -30,19 +38,7 @@ namespace ServiceSchedule.Helpers
         public AsyncRelayCommand(Func<Task> execute) : this(execute, null)
         {
         }
-        /// <summary>
-        /// Initializes a new instance of the <see cref="AsyncRelayCommand"/> class with the specified asynchronous
-        /// execute action and an optional predicate to determine whether the command can execute.
-        /// </summary>
-        /// <param name="execute">The asynchronous action to execute when the command is invoked. Cannot be <c>null</c>.</param>
-        /// <param name="canExecute">An optional predicate that determines whether the command can execute. If <see langword="null"/>, the
-        /// command is always considered executable.</param>
-        /// <exception cref="ArgumentNullException">Thrown if <paramref name="execute"/> is <see langword="null"/>.</exception>
-        public AsyncRelayCommand(Func<Task> execute, Func<bool>? canExecute)
-        {
-            executedMethod = execute ?? throw new ArgumentNullException("execute");
-            canExecuteMethod = canExecute;
-        }
+
         /// <summary>
         /// Determines whether the command can execute in its current state.
         /// </summary>

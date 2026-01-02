@@ -110,9 +110,8 @@ namespace ServiceSchedule.ImExport
                             bool spare = false;
                             bool busy = false;
                             bool nocount = false;
-                            int sunday = 0;
                             val = val.Trim();
-                            int.TryParse(val, out sunday);
+                            int.TryParse(val, out int sunday);
                             char first = char.ToLowerInvariant(val[0]);
                             switch (first)
                             {

@@ -65,8 +65,7 @@ namespace ServiceSchedule.Excel
         {
             try
             {
-                InteropExcel.Worksheet? worksheet = mWorkbook.Worksheets[sheet] as InteropExcel.Worksheet;
-                if (worksheet == null) return null;
+                if (mWorkbook.Worksheets[sheet] is not InteropExcel.Worksheet worksheet) return null;
                 return new Worksheet(worksheet);
             }
             catch (Exception)
@@ -79,8 +78,7 @@ namespace ServiceSchedule.Excel
         {
             try
             {
-                InteropExcel.Worksheet? worksheet = mWorkbook.Worksheets.Add() as InteropExcel.Worksheet;
-                if (worksheet == null) return null;
+                if (mWorkbook.Worksheets.Add() is not InteropExcel.Worksheet worksheet) return null;
                 worksheet.Name = sheet;
                 return new Worksheet(worksheet);
             }

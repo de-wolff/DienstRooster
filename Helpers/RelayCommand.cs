@@ -2,21 +2,15 @@
 
 namespace ServiceSchedule.Helpers
 {
-    public class RelayCommand : ICommand
+    public class RelayCommand(Action execute, Func<bool>? canExecute) : ICommand
     {
-        private readonly Action executedMethod;
-        private readonly Func<bool>? canExecuteMethod;
+        private readonly Action executedMethod = execute ?? throw new ArgumentNullException("execute");
+        private readonly Func<bool>? canExecuteMethod = canExecute;
 
         public event EventHandler? CanExecuteChanged;
 
         public RelayCommand(Action execute) : this(execute, null)
         {
-        }
-
-        public RelayCommand(Action execute, Func<bool>? canExecute)
-        {
-            executedMethod = execute ?? throw new ArgumentNullException("execute");
-            canExecuteMethod = canExecute;
         }
 
         public bool CanExecute(object? parameter) => canExecuteMethod == null || canExecuteMethod();

@@ -58,9 +58,8 @@ namespace ServiceSchedule.Excel
                 return null;
             }
 
-            InteropExcel.Range? cell = mRow?.Cells[1, col] as InteropExcel.Range;
             string? result = null;
-            if (cell == null)
+            if (mRow?.Cells[1, col] is not InteropExcel.Range cell)
                 return result;
             try
             {
@@ -94,8 +93,7 @@ namespace ServiceSchedule.Excel
                 return null;
             }
 
-            InteropExcel.Range? cell = mRow?.Cells[1, col] as InteropExcel.Range;
-            if (cell == null)
+            if (mRow?.Cells[1, col] is not InteropExcel.Range cell)
                 return null;
             try
             {
@@ -140,22 +138,20 @@ namespace ServiceSchedule.Excel
                 return null;
             }
 
-            InteropExcel.Range? cell = mRow?.Cells[1, col] as InteropExcel.Range;
             DateTime? result = null;
-            if (cell == null)
+            if (mRow?.Cells[1, col] is not InteropExcel.Range cell)
                 return null;
             try
             {
                 object value = cell.Value2;
                 if (value != null)
-                    if (value is double)
+                    if (value is double v)
                     {
-                        result = DateTime.FromOADate((double)value);
+                        result = DateTime.FromOADate(v);
                     }
                     else
                     {
-                        DateTime dt;
-                        if (DateTime.TryParse((string)value, out dt))
+                        if (DateTime.TryParse((string)value, out DateTime dt))
                             result = dt;
                     }
                 return result;
@@ -183,9 +179,8 @@ namespace ServiceSchedule.Excel
                 return false;
             }
 
-            InteropExcel.Range? cell = mRow?.Cells[1, col] as InteropExcel.Range;
             bool result;
-            if (cell == null)
+            if (mRow?.Cells[1, col] is not InteropExcel.Range cell)
                 return false;
             try
             {
@@ -212,8 +207,7 @@ namespace ServiceSchedule.Excel
 
         internal void SetValue(int v1, string v2)
         {
-            InteropExcel.Range? cell = mRow?.Cells[1, v1] as InteropExcel.Range;
-            if (cell != null)
+            if (mRow?.Cells[1, v1] is InteropExcel.Range cell)
             {
                 cell.Value2 = v2;
                 Marshal.ReleaseComObject(cell);
@@ -229,8 +223,7 @@ namespace ServiceSchedule.Excel
 
         internal void SetDate(int v1, DateTime v2)
         {
-            InteropExcel.Range? cell = mRow?.Cells[1, v1] as InteropExcel.Range;
-            if (cell != null)
+            if (mRow?.Cells[1, v1] is InteropExcel.Range cell)
             {
                 cell.Value2 = v2;
                 cell.NumberFormat = "dd-MM-yyyy HH:mm";
@@ -247,8 +240,7 @@ namespace ServiceSchedule.Excel
 
         internal void SetRed(int v1)
         {
-            InteropExcel.Range? cell = mRow?.Cells[1, v1] as InteropExcel.Range;
-            if (cell != null)
+            if (mRow?.Cells[1, v1] is InteropExcel.Range cell)
             {
                 cell.Font.Color = XlRgbColor.rgbRed;
                 Marshal.ReleaseComObject(cell);
@@ -263,8 +255,7 @@ namespace ServiceSchedule.Excel
 
         internal void Highlight(int v1)
         {
-            InteropExcel.Range? cell = mRow?.Cells[1, v1] as InteropExcel.Range;
-            if (cell != null)
+            if (mRow?.Cells[1, v1] is InteropExcel.Range cell)
             {
                 cell.Interior.Color = XlRgbColor.rgbGreenYellow;
                 Marshal.ReleaseComObject(cell);

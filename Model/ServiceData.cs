@@ -3,11 +3,12 @@ using System.Text;
 
 namespace ServiceSchedule.Model
 {
-    public class ServiceData
+    [method: SetsRequiredMembers]
+    public class ServiceData()
     {
         private List<Service> services = new List<Service>();
-        private List<Person> mPersons;
-        private List<RoleDescription> mRoles;
+        private List<Person> mPersons = new List<Person>();
+        private List<RoleDescription> mRoles = new List<RoleDescription>();
 
         public static readonly string StartLine = "dienst:";
 
@@ -33,14 +34,6 @@ namespace ServiceSchedule.Model
             {
                 mRoles = value;
             }
-        }
-
-        [SetsRequiredMembers]
-        public ServiceData()
-        {
-            services = new List<Service>();
-            mPersons = new List<Person>();
-            mRoles = new List<RoleDescription>();
         }
 
         public List<Service> Services { get => services; set => services = value; }

@@ -3,19 +3,14 @@ using InteropExcel = Microsoft.Office.Interop.Excel;
 
 namespace ServiceSchedule.Excel
 {
-    internal class Worksheet : IDisposable
+    internal class Worksheet(InteropExcel.Worksheet worksheet) : IDisposable
     {
-        private InteropExcel.Worksheet mWorksheet;
+        private InteropExcel.Worksheet mWorksheet = worksheet;
         private Dictionary<string, int> mHeaders = new Dictionary<string, int>();
         public List<string> Headers { get; } = new List<string>();
 
         // Cache rows: key = sheet row index (1-based), value = object?[] of column values (0-based)
         private Dictionary<int, object?[]>? mRowCache;
-
-        public Worksheet(InteropExcel.Worksheet worksheet)
-        {
-            mWorksheet = worksheet;
-        }
 
         public void ReadHeaders()
         {
@@ -47,8 +42,7 @@ namespace ServiceSchedule.Excel
                 return new Row((object?[])values, mHeaders);
             }
 
-            InteropExcel.Range? row = mWorksheet.Rows[i] as InteropExcel.Range;
-            if (row == null)
+            if (mWorksheet.Rows[i] is not InteropExcel.Range row)
                 return null;
             return new Row(row, mHeaders);
         }
@@ -66,8 +60,7 @@ namespace ServiceSchedule.Excel
                 if (used == null)
                     return;
 
-                object?[,]? values2d = used.Value2 as object?[,];
-                if (values2d != null)
+                if (used.Value2 is object?[,] values2d)
                 {
                     int rows = values2d.GetLength(0);
                     int cols = values2d.GetLength(1);
@@ -117,8 +110,7 @@ namespace ServiceSchedule.Excel
             }
             if (!done)
             {
-                InteropExcel.Workbook? wb = mWorksheet.Parent as InteropExcel.Workbook;
-                if (wb != null)
+                if (mWorksheet.Parent is InteropExcel.Workbook wb)
                 {
                     foreach (InteropExcel.Name name in wb.Names)
                     {
@@ -167,8 +159,7 @@ namespace ServiceSchedule.Excel
 
         internal void SetColumnWidth(int index, double v)
         {
-            InteropExcel.Range? range = mWorksheet.Columns[index] as InteropExcel.Range;
-            if (range != null)
+            if (mWorksheet.Columns[index] is InteropExcel.Range range)
             {
                 range.ColumnWidth = v;
                 Marshal.ReleaseComObject(range);

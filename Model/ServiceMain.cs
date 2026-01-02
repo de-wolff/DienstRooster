@@ -219,8 +219,7 @@ namespace ServiceSchedule.Model
             if (SelectedService != null)
             {
                 int index = Services.Rows.IndexOf(SelectedService.Row);
-                Service? selectedService = SelectedService.Row.ItemArray[0] as Service;
-                if (selectedService == null) return;
+                if (SelectedService.Row.ItemArray[0] is not Service selectedService) return;
                 int? serviceIndex = serviceData?.Services.IndexOf(selectedService);
                 if (index == -1)
                     return;
