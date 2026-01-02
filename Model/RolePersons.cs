@@ -23,7 +23,7 @@ namespace ServiceSchedule.Model
         /// <summary>
         /// Gets or sets the collection of persons associated with this instance.
         /// </summary>
-        public List<Person> Persons { get; set; } = new List<Person>();
+        public List<Person> Persons { get; set; } = [];
 
         [JsonIgnore]
         public override bool IsFilled => Persons.Count != 0;
@@ -32,7 +32,7 @@ namespace ServiceSchedule.Model
         /// <summary>
         /// Gets or sets the collection of all persons capable for this role.
         /// </summary>
-        public override List<Person> AllPersons { get; set; } = new List<Person>();
+        public override List<Person> AllPersons { get; set; } = [];
         /// <summary>
         /// Gets the container that manages the collection of <see cref="Person"/> objects.
         /// </summary>
@@ -44,9 +44,7 @@ namespace ServiceSchedule.Model
         {
             get
             {
-                if (container == null)
-                {
-                    container = Container<Person>.FromList(Persons, (_old, _new) =>
+                container ??= Container<Person>.FromList(Persons, (_old, _new) =>
                     {
                         PersonDescription? p = RoleDescription.GetPersonDescription(_old);
                         if (p != null) p.Number--;
@@ -56,7 +54,6 @@ namespace ServiceSchedule.Model
                         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(base.StringValue)));
                         ExcludeChanged();
                     });
-                }
                 return container;
             }
         }
@@ -103,9 +100,9 @@ namespace ServiceSchedule.Model
         [JsonIgnore]
         public override IEnumerable<Person> AvailablePersons => AllPersons.Where(p => !GetExcluded().Contains(p));
 
-        private IList<Person> GetExcluded()
+        private List<Person> GetExcluded()
         {
-            List<Person> excluded = new List<Person>();
+            List<Person> excluded = [];
             foreach (var role in Service.Roles)
             {
                 if (RoleDescription.Exclude.Contains(role.RoleDescription))

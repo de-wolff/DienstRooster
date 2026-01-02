@@ -21,7 +21,7 @@ namespace ServiceSchedule.Model
         }
 
         [JsonIgnore]
-        public override List<Person> AllPersons { get; set; } = new List<Person>();
+        public override List<Person> AllPersons { get; set; } = [];
 
         public override bool IsFilled => true;
         public override RoleDescription RoleDescription { get; set; }

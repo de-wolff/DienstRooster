@@ -19,7 +19,7 @@ namespace ServiceSchedule.ImExport
 
             try
             {
-                using ExcelWrapper excelWrapper = new ExcelWrapper();
+                using ExcelWrapper excelWrapper = new();
                 Workbook? workbook = excelWrapper.CreateWorkbookWrapper(baseFile, true);
                 if (serviceData != null && workbook != null)
                 {
@@ -44,16 +44,15 @@ namespace ServiceSchedule.ImExport
         internal static string? CreatePersonalPdf(this Person person , ServiceData serviceData, string baseName)
         {
             string personalFilename = string.Empty;
-            string personalPdfName = string.Empty;
             try
             {
-                using ExcelWrapper personalWrapper = new ExcelWrapper();
+                using ExcelWrapper personalWrapper = new();
                 Workbook? personalWorkbook = personalWrapper.CreateWorkbookWrapper($"{person.Abbreviation}_{baseName}.xlsx", true);
                 if (personalWorkbook != null)
                 {
                     personalWorkbook.WriteToExcel(serviceData, person, baseName, baseName);
                     personalFilename = personalWorkbook.FullName;
-                    personalPdfName = Path.ChangeExtension(personalFilename, "pdf");
+                    string personalPdfName = Path.ChangeExtension(personalFilename, "pdf");
                     personalWorkbook.ExpotToPdf(personalPdfName);
                     personalWorkbook.Close();
                     return personalPdfName;

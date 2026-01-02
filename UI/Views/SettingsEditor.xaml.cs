@@ -8,7 +8,8 @@ namespace ServiceSchedule.UI.Views
     public partial class SettingsEditor : Window
     {
         private readonly object _settings = Settings.Default;
-        private readonly List<PropertyEditor> _editors = new();
+        private readonly List<PropertyEditor> _editors = [];
+        private static readonly JsonSerializerOptions jsonOptions = new() { WriteIndented = true };
 
         public SettingsEditor()
         {
@@ -39,7 +40,7 @@ namespace ServiceSchedule.UI.Views
             }
         }
 
-        private FrameworkElement CreateEditor(Type t, object? value)
+        private static FrameworkElement CreateEditor(Type t, object? value)
         {
             if (t == typeof(bool))
             {
@@ -48,7 +49,7 @@ namespace ServiceSchedule.UI.Views
 
             if (t == typeof(string))
             {
-                var tb = new TextBox { Text = value as string ?? string.Empty, MinWidth = 420, AcceptsReturn = ((value as string)?.Contains("\n") ?? false), Height = ((value as string)?.Contains("\n") ?? false) ? 120 : double.NaN };
+                var tb = new TextBox { Text = value as string ?? string.Empty, MinWidth = 420, AcceptsReturn = ((value as string)?.Contains('\n') ?? false), Height = ((value as string)?.Contains('\n') ?? false) ? 120 : double.NaN };
                 return tb;
             }
 
@@ -63,7 +64,7 @@ namespace ServiceSchedule.UI.Views
             }
 
             // fallback: JSON viewer/editor
-            var json = JsonSerializer.Serialize(value, new JsonSerializerOptions { WriteIndented = true });
+            var json = JsonSerializer.Serialize(value, jsonOptions);
             return new TextBox { Text = json, AcceptsReturn = true, Height = 120, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, MinWidth = 420 };
         }
 

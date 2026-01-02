@@ -47,8 +47,8 @@ namespace ServiceSchedule.Outlook
             mMail.Display();
         }
 
-        private InteropOutlook.NameSpace mNs;
-        private InteropOutlook.MailItem mMail;
+        private readonly InteropOutlook.NameSpace mNs;
+        private readonly InteropOutlook.MailItem mMail;
 
 
     }

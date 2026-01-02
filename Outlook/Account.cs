@@ -24,13 +24,13 @@ namespace ServiceSchedule.Outlook
 
         public void SendMail(string to, string subject, string body)
         {
-            MailItem mail = new MailItem(this, subject, body, to);
+            MailItem mail = new(this, subject, body, to);
             mail.Send(this);
         }
 
         public List<Mail> ReadMailbox()
         {
-            List<Mail> mails = new List<Mail>();
+            List<Mail> mails = [];
             if (recipient != null)
             {
                 InteropOutlook.MAPIFolder sharedFolder = mNs.GetSharedDefaultFolder(recipient, InteropOutlook.OlDefaultFolders.olFolderInbox);
@@ -47,7 +47,7 @@ namespace ServiceSchedule.Outlook
 
         public List<Mail> ReadMailbox(string partial_subject)
         {
-            List<Mail> mails = new List<Mail>();
+            List<Mail> mails = [];
             if (recipient != null)
             {
                 InteropOutlook.MAPIFolder sharedFolder = mNs.GetSharedDefaultFolder(recipient, InteropOutlook.OlDefaultFolders.olFolderInbox);

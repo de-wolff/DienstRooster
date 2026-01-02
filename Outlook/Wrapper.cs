@@ -5,8 +5,8 @@ namespace ServiceSchedule.Outlook
 {
     internal class Wrapper : IDisposable
     {
-        private InteropOutlook.Application mApp;
-        private InteropOutlook.NameSpace mNs;
+        private readonly InteropOutlook.Application mApp;
+        private readonly InteropOutlook.NameSpace mNs;
 
         public Wrapper()
         {
@@ -21,7 +21,7 @@ namespace ServiceSchedule.Outlook
 
         public Account? OpenAccount(string account)
         {
-            List<InteropOutlook.Account> accounts = mNs.Accounts.Cast<InteropOutlook.Account>().ToList();
+            List<InteropOutlook.Account> accounts = [.. mNs.Accounts.Cast<InteropOutlook.Account>()];
             if (accounts.Any(a => a.DisplayName == account))
             {
                 return new Account(accounts.First(a => a.DisplayName == account), mNs);

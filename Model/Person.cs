@@ -14,7 +14,7 @@ namespace ServiceSchedule.Model
     /// excluded from serialization.</remarks>
     public class Person : IComparable<Person>, IEquatable<Person?>
     {
-        public static readonly List<Person> emptypersonenlist = new List<Person>();
+        public static readonly List<Person> emptypersonenlist = [];
         internal static  Person Default { get; } = new Person()
         {
             Surname = "Default",

@@ -24,22 +24,20 @@ namespace ServiceSchedule.Model
 
         public event PropertyChangedEventHandler? PropertyChanged;
         [JsonPropertyName("CouplePersons")]
-        public List<Person> Persons { get; set; } = new List<Person>();
+        public List<Person> Persons { get; set; } = [];
 
         [JsonIgnore]
         public override bool IsFilled => Persons.Count != 0;
 
         public override RoleDescription RoleDescription { get; set; }
-        public override List<Person> AllPersons { get; set; } = new List<Person>();
+        public override List<Person> AllPersons { get; set; } = [];
 
         [JsonIgnore]
         public List<Container<Person>>? Container
         {
             get
             {
-                if (container == null)
-                {
-                    container = Container<Person>.FromList(Persons, (_old, _new) =>
+                container ??= Container<Person>.FromList(Persons, (_old, _new) =>
                     {
                         PersonDescription? p = RoleDescription.GetPersonDescription(_old);
                         if (p != null) p.Number--;
@@ -49,7 +47,6 @@ namespace ServiceSchedule.Model
                         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(base.StringValue)));
                         ExcludeChanged();
                     });
-                }
                 return container;
             }
         }
@@ -84,9 +81,9 @@ namespace ServiceSchedule.Model
         [JsonIgnore]
         public override IEnumerable<Person> AvailablePersons => AllPersons.Where(p => !GetExcluded().Contains(p));
 
-        private IList<Person> GetExcluded()
+        private List<Person> GetExcluded()
         {
-            List<Person> excluded = new List<Person>();
+            List<Person> excluded = [];
             foreach (var role in Service.Roles)
             {
                 if (RoleDescription.Exclude.Contains(role.RoleDescription))

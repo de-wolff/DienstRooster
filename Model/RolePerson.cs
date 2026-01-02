@@ -73,7 +73,7 @@ namespace ServiceSchedule.Model
         public override bool IsFilled => Person != null;
 
         public override RoleDescription RoleDescription { get; set; }
-        public override List<Person> AllPersons { get; set; } = new List<Person>();
+        public override List<Person> AllPersons { get; set; } = [];
 
         [JsonIgnore]
         public override IEnumerable<Person> AvailablePersons => AllPersons.Where(p => !GetExcluded().Contains(p));
@@ -88,9 +88,9 @@ namespace ServiceSchedule.Model
             }
         }
 
-        private IList<Person> GetExcluded()
+        private List<Person> GetExcluded()
         {
-            List<Person> excluded = new List<Person>();
+            List<Person> excluded = [];
             foreach (var role in Service.Roles)
             {
                 if (RoleDescription.Exclude.Contains(role.RoleDescription))
@@ -129,7 +129,7 @@ namespace ServiceSchedule.Model
 
         internal void CalculatePersons(IEnumerable<Person> persons)
         {
-            AllPersons = new List<Person>();
+            AllPersons = [];
             foreach (var p in persons)
             {
                 if (PersonDescription.Contains(RoleDescription.Persons, p.Abbreviation))

@@ -5,9 +5,9 @@ namespace ServiceSchedule.Excel
 {
     internal class Worksheet(InteropExcel.Worksheet worksheet) : IDisposable
     {
-        private InteropExcel.Worksheet mWorksheet = worksheet;
-        private Dictionary<string, int> mHeaders = new Dictionary<string, int>();
-        public List<string> Headers { get; } = new List<string>();
+        private readonly InteropExcel.Worksheet mWorksheet = worksheet;
+        private readonly Dictionary<string, int> mHeaders = [];
+        public List<string> Headers { get; } = [];
 
         // Cache rows: key = sheet row index (1-based), value = object?[] of column values (0-based)
         private Dictionary<int, object?[]>? mRowCache;
@@ -52,7 +52,7 @@ namespace ServiceSchedule.Excel
             if (mRowCache != null)
                 return;
 
-            mRowCache = new Dictionary<int, object?[]>();
+            mRowCache = [];
             InteropExcel.Range? used = null;
             try
             {

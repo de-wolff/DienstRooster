@@ -14,8 +14,8 @@ namespace ServiceSchedule.Excel
     /// resources.</remarks>
     internal class Workbook : IDisposable
     {
-        private InteropExcel.Workbook mWorkbook;
-        private bool mWorkbookOpened = false;
+        private readonly InteropExcel.Workbook mWorkbook;
+        private readonly bool mWorkbookOpened = false;
 
         public string Name
         {

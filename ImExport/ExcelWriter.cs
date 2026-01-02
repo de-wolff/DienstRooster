@@ -64,7 +64,7 @@ namespace ServiceSchedule.ImExport
             row.SetValue(1, Settings.Default.DateColumn);
             row.SetValue(2, CommentsColumn);
             int colIndex = 3;
-            List<string> roles = new List<string>();
+            List<string> roles = [];
 
             foreach (var roleDescription in serviceData.Roles.Reverse<RoleDescription>())
             {

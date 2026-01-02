@@ -10,10 +10,11 @@ namespace ServiceSchedule.ImExport
         private static readonly string ExcelValueColumn = Settings.Default.ExcelValueColumn;
         private static readonly string ExcelStartDateCell = Settings.Default.ExcelStartDateCell;
         private static readonly TimeSpan NormalServiceTime = Settings.Default.NormalServiceTime;
+        internal static readonly char[] separator = [',', ';'];
 
         private static List<RoleDescription> ReadRoles(this Workbook wb)
         {
-            List<RoleDescription> roledescriptions = new List<RoleDescription>();
+            List<RoleDescription> roledescriptions = [];
             using Worksheet? ws_roles = wb?.GetWorkSheet(Settings.Default.ExcelSheetRoles);
             if (ws_roles != null)
             {
@@ -78,7 +79,7 @@ namespace ServiceSchedule.ImExport
 
         private static List<Person> ReadPersons(this Workbook wb, List<RoleDescription> functiebeschrijvingen)
         {
-            List<Person> persons = new List<Person>();
+            List<Person> persons = [];
             using Worksheet? ws_personen = wb?.GetWorkSheet(Settings.Default.ExcelSheetPersons);
             if (ws_personen != null)
             {
@@ -90,7 +91,7 @@ namespace ServiceSchedule.ImExport
                     Row? row = ws_personen.GetRow(rowIndex);
                     if (row == null || row.GetString("surname") == null)
                         break;
-                    Person persoon = new Person()
+                    Person persoon = new()
                     {
                         Surname = row.GetString("surname") ?? "",
                         Abbreviation = row.GetString("abbreviation") ?? "",
@@ -111,7 +112,8 @@ namespace ServiceSchedule.ImExport
                             bool busy = false;
                             bool nocount = false;
                             val = val.Trim();
-                            int.TryParse(val, out int sunday);
+                            if (!int.TryParse(val, out int sunday)) 
+                                sunday = 0;
                             char first = char.ToLowerInvariant(val[0]);
                             switch (first)
                             {
@@ -174,8 +176,8 @@ namespace ServiceSchedule.ImExport
                 DateTime startDate, DateTime endDate
             )
         {
-            List<Service> services = new List<Service>();
-            List<ServiceDescription> ServiceDescriptions = new List<ServiceDescription>();
+            List<Service> services = [];
+            List<ServiceDescription> ServiceDescriptions = [];
             using Worksheet? ws_diensten = wb.GetWorkSheet(Settings.Default.ExcelSheetServices);
             if (ws_diensten != null)
             {
@@ -257,7 +259,7 @@ namespace ServiceSchedule.ImExport
             var concurrentServices = new ConcurrentBag<Service>();
             Parallel.ForEach(ServiceDescriptions, description =>
             {
-                List<Role> localRoles = new();
+                List<Role> localRoles = [];
 
                 var service = new Service() { Date = description.Date, Comment = description.Comment };
                 foreach (var roledescription in roledescriptions)
@@ -351,7 +353,7 @@ namespace ServiceSchedule.ImExport
                                         if (pp != null)
                                         {
                                             var fnpp = new RolePersons() { RoleDescription = jobdescription, Service = service };
-                                            var pl = pp.Split(new char[] { ',', ';' }).Select(a => a.Trim()).ToList();
+                                            var pl = pp.Split(separator).Select(a => a.Trim()).ToList();
                                             foreach (var prs in pl)
                                             {
                                                 if (personByAbbrev.TryGetValue(prs, out var persoon))
@@ -370,7 +372,7 @@ namespace ServiceSchedule.ImExport
                                         if (cc != null)
                                         {
                                             var fnpp = new RolePersonsWithCouple() { RoleDescription = jobdescription, Service = service };
-                                            var pl = cc.Split(new char[] { ',', ';' }).Select(a => a.Trim()).ToList();
+                                            var pl = cc.Split(separator).Select(a => a.Trim()).ToList();
                                             foreach (var prs in pl)
                                             {
                                                 if (personByAbbrev.TryGetValue(prs, out var persoon))
@@ -425,7 +427,7 @@ namespace ServiceSchedule.ImExport
 
         internal static ServiceData? CreateFromExcel(this Workbook wb, uint jaar, uint kwartaal)
         {
-            DateTime startDate = new DateTime((int)jaar, (int)((kwartaal - 1) * 3 + 1), 1);
+            DateTime startDate = new((int)jaar, (int)((kwartaal - 1) * 3 + 1), 1);
             DateTime endDate = startDate.AddMonths(3).AddDays(-1);
             List<RoleDescription> jobdescriptions = wb.ReadRoles();
             List<Person> persons = wb.ReadPersons(jobdescriptions);

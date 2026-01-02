@@ -38,10 +38,10 @@
         public string? OnlyIf { get; init; }
 
         // List of roles that can not be assigned together with this role.
-        public List<RoleDescription> Exclude { get; set; } = new List<RoleDescription>();
+        public List<RoleDescription> Exclude { get; set; } = [];
 
         // List of persons capable for this role description.
-        public List<PersonDescription> Persons { get; set; } = new List<PersonDescription>();
+        public List<PersonDescription> Persons { get; set; } = [];
 
         public string? Comment { get; set; }
 
@@ -325,25 +325,15 @@
 
         public Type GetRoleType()
         {
-            switch (this.Type.ToLower())
+            return this.Type.ToLower() switch
             {
-                case "name":
-                    return typeof(RoleName);
-
-                case "person":
-                    return typeof(RolePerson);
-
-                case "persons":
-                    return typeof(RolePersons);
-
-                case "couple":
-                    return  typeof(RolePersonsWithCouple);
-
-                case "binary":
-                    return typeof(RoleBinary);
-                default:
-                    return typeof(RolePerson);
-            }
+                "name" => typeof(RoleName),
+                "person" => typeof(RolePerson),
+                "persons" => typeof(RolePersons),
+                "couple" => typeof(RolePersonsWithCouple),
+                "binary" => typeof(RoleBinary),
+                _ => typeof(RolePerson),
+            };
         }
         public override string ToString()
         {

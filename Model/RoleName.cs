@@ -30,7 +30,7 @@ namespace ServiceSchedule.Model
         }
 
         [JsonIgnore]
-        public override List<Person> AllPersons { get; set; } = new List<Person>();
+        public override List<Person> AllPersons { get; set; } = [];
 
         [JsonIgnore]
         public override bool IsFilled => !string.IsNullOrEmpty(Name);

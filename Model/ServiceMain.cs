@@ -22,7 +22,7 @@ namespace ServiceSchedule.Model
         private string? mExcelFile;
         private bool createMode = false;
         private ServiceData? serviceData;
-        private Dispatcher? dispatcher;
+        private readonly Dispatcher? dispatcher;
 
         public ICommand CmdSend
         { get { return new AsyncRelayCommand(OnSend); } }
@@ -85,7 +85,7 @@ namespace ServiceSchedule.Model
             set
             {
                 createMode = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("CreateMode"));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CreateMode)));
             }
         }
 
@@ -95,17 +95,17 @@ namespace ServiceSchedule.Model
             set
             {
                 mExcelFile = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("ExcelFile"));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ExcelFile)));
             }
         }
 
         public uint Year
-        { get => date.Year; set => date.Year = value; }
+        { get => Date.Year; set => Date.Year = value; }
 
-        public uint Quarter { get => date.Quarter; set => date.Quarter = value; }
+        public uint Quarter { get => Date.Quarter; set => Date.Quarter = value; }
         public string Title { get { return Path.GetFileNameWithoutExtension(JsonSpecificFileName); } }
 
-        private class Date
+        private class SimpleDate
         {
             private uint quarter;
             private uint year;
@@ -129,8 +129,7 @@ namespace ServiceSchedule.Model
             }
         }
 
-        // Update the declaration of datum to use the new Datum class
-        private Date date { get; set; } = new Date();
+        private SimpleDate Date { get; set; } = new SimpleDate();
 
         public ServiceData? ServiceData { get => serviceData; set => serviceData = value; }
 
@@ -238,7 +237,7 @@ namespace ServiceSchedule.Model
             get
             {
                 string baseFile = Path.GetFileName(ExcelFile);
-                baseFile = baseFile.Substring(0, baseFile.Length - Path.GetExtension(baseFile).Length);
+                baseFile = baseFile[..^Path.GetExtension(baseFile).Length];
                 return $"{baseFile}.json";
             }
         }
@@ -248,7 +247,7 @@ namespace ServiceSchedule.Model
             get
             {
                 string baseFile = Path.GetFileName(ExcelFile);
-                baseFile = baseFile.Substring(0, baseFile.Length - Path.GetExtension(baseFile).Length);
+                baseFile = baseFile[..^Path.GetExtension(baseFile).Length];
                 return $"{baseFile}_{Year}Q{Quarter}.json";
             }
         }
@@ -256,15 +255,15 @@ namespace ServiceSchedule.Model
         private void LoadFromJson()
         {
             using FileStream sw = File.OpenRead(JsonGenericFileName);
-            Date? date;
+            SimpleDate? date;
             try
             {
-                date = JsonSerializer.Deserialize<Date>(sw, jsonOptions);
+                date = JsonSerializer.Deserialize<SimpleDate>(sw, jsonOptions);
             }
             finally
             { sw.Close(); }
             if (date != null)
-                this.date = date;
+                this.Date = date;
 
             using FileStream sw1 = File.OpenRead(JsonSpecificFileName);
             serviceData = JsonSerializer.Deserialize<ServiceData>(sw1, jsonOptions);
@@ -276,8 +275,7 @@ namespace ServiceSchedule.Model
             string salutation = Settings.Default.Salutation;
             string mailbody = Settings.Default.EmailBody;
             string baseName = Path.GetFileName(ExcelFile);
-            baseName = baseName.Substring(0, baseName.Length - Path.GetExtension(baseName).Length);
-            string sheetName = baseName;
+            baseName = baseName[..^Path.GetExtension(baseName).Length];
             baseName += $"_{Year}Q{Quarter}";
             string? pdfName = PdfCreator.CreatePdf(serviceData, baseName);
             if (pdfName == null)
@@ -288,18 +286,17 @@ namespace ServiceSchedule.Model
             try
             {
                 using Outlook.Wrapper outlookWrapper = new();
-                Outlook.Account? account = outlookWrapper.OpenAccount(Settings.Default.Mailbox);
-                if (account == null) throw new Exception();
+                Outlook.Account? account = outlookWrapper.OpenAccount(Settings.Default.Mailbox) ?? throw new Exception();
                 foreach (Person person in serviceData.Persons)
                 {
                     if (string.IsNullOrEmpty(person.Email))
                         continue;
-                    StringBuilder sb = new StringBuilder();
+                    StringBuilder sb = new();
                     sb.AppendLine($"{salutation} {person.Name},");
                     sb.AppendLine();
                     sb.AppendLine($"{mailbody}");
 
-                    Outlook.MailItem mailItem = new Outlook.MailItem(account, baseName, sb.ToString(), person.Email ?? "");
+                    Outlook.MailItem mailItem = new(account, baseName, sb.ToString(), person.Email ?? "");
                     mailItem.AddAttachment(pdfName);
                     if (person.HasPersonalData(serviceData))
                     {
@@ -346,7 +343,7 @@ namespace ServiceSchedule.Model
                     foreach (var mail in mails)
                     {
                         int pos = mail.Subject.IndexOf(partial_header);
-                        string afzender = mail.Subject.Substring(pos + partial_header.Length).Trim();
+                        string afzender = mail.Subject[(pos + partial_header.Length)..].Trim();
                         ServiceData.SetPreferencesFromMail(afzender, mail.Body);
                     }
                 }
@@ -356,14 +353,14 @@ namespace ServiceSchedule.Model
             }
         }
 
-        private void sendEmail(string email, string subject, string message)
+        private void SendEmail(string email, string subject, string message)
         {
             Debug.WriteLine($"Sending email to {email}:{subject}\n{message}");
         }
 
         internal async Task OnSend()
         {
-            Action<string, string, string> sendemail = sendEmail;
+            Action<string, string, string> sendemail = SendEmail;
             await Task.Run(() =>
             {
                 using Outlook.Wrapper outlookWrapper = new();
@@ -382,11 +379,8 @@ namespace ServiceSchedule.Model
 
         internal async Task SaveToJsonAsync()
         {
-            string baseFile = Path.GetFileName(ExcelFile);
-            baseFile = baseFile.Substring(0, baseFile.Length - Path.GetExtension(baseFile).Length);
-            string jsonFile = baseFile + ".json";
             using FileStream sw = File.Create(JsonGenericFileName);
-            await JsonSerializer.SerializeAsync(sw, date, jsonOptions);
+            await JsonSerializer.SerializeAsync(sw, Date, jsonOptions);
             sw.Close();
             using FileStream sw1 = File.Create(JsonSpecificFileName);
             await JsonSerializer.SerializeAsync(sw1, serviceData, jsonOptions);
@@ -402,9 +396,9 @@ namespace ServiceSchedule.Model
             }
             await Task.Run(async () =>
             {
-                using ExcelWrapper excelWrapper = new ExcelWrapper();
+                using ExcelWrapper excelWrapper = new();
                 using Workbook? wb = excelWrapper.OpenWorkbookWrapper(ExcelFile);
-                serviceData = wb!.CreateFromExcel(date.Year, date.Quarter);
+                serviceData = wb!.CreateFromExcel(Date.Year, Date.Quarter);
 
                 if (serviceData != null)
                 {

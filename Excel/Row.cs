@@ -7,9 +7,9 @@ namespace ServiceSchedule.Excel
 {
     internal class Row : IDisposable
     {
-        private Dictionary<string, int> mHeaders;
-        private InteropExcel.Range? mRow;
-        private object?[]? mCachedValues;
+        private readonly Dictionary<string, int> mHeaders;
+        private readonly InteropExcel.Range? mRow;
+        private readonly object?[]? mCachedValues;
 
         public Row(InteropExcel.Range row, Dictionary<string, int> headers)
         {

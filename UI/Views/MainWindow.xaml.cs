@@ -14,7 +14,7 @@ namespace ServiceSchedule.UI.Views
 
         public MainWindow()
         {
-            ServiceMain main = new ServiceMain(Dispatcher);
+            ServiceMain main = new(Dispatcher);
             InitializeComponent();
             this.DataContext = main;
         }
@@ -30,10 +30,12 @@ namespace ServiceSchedule.UI.Views
 
         private void FileSelect_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new Microsoft.Win32.OpenFileDialog();
-            dialog.FileName = "Excel"; // Default file name
-            dialog.DefaultExt = ".xlsx"; // Default file extension
-            dialog.Filter = "Excel documents (.xlsx)|*.xlsx|Excel documents with macros(*.xlsm)|*.xlsm"; // Filter files by extension
+            var dialog = new Microsoft.Win32.OpenFileDialog
+            {
+                FileName = "Excel", // Default file name
+                DefaultExt = ".xlsx", // Default file extension
+                Filter = "Excel documents (.xlsx)|*.xlsx|Excel documents with macros(*.xlsm)|*.xlsm" // Filter files by extension
+            };
 
             // Show open file dialog box
             bool? result = dialog.ShowDialog();
@@ -92,8 +94,10 @@ namespace ServiceSchedule.UI.Views
 
         private async void Modify_Click(object sender, RoutedEventArgs e)
         {
-            var window = new ServiceEditor();
-            window.Owner = this;
+            var window = new ServiceEditor
+            {
+                Owner = this
+            };
             if (DataContext is ServiceMain main)
             {
                 if (main.SelectedService == null)
@@ -114,7 +118,6 @@ namespace ServiceSchedule.UI.Views
 
         private void Defaults_Click(object sender, RoutedEventArgs e)
         {
-            var appDefaults = Settings.Default;
             var win = new UI.Views.SettingsEditor() { Owner = this };
             if (win.ShowDialog() == true)
             {

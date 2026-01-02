@@ -46,7 +46,7 @@ namespace ServiceSchedule.Model
         {
             get
             {
-                ObservableCollection<ServiceRole> result = new ObservableCollection<ServiceRole>();
+                ObservableCollection<ServiceRole> result = [];
                 if (ServiceDataRoles is IEnumerable<RoleDescription> roles)
                 {
                     foreach (RoleDescription rd in roles.Reverse())
@@ -113,10 +113,7 @@ namespace ServiceSchedule.Model
         {
             foreach (var role in Roles)
             {
-                if (role.AllPersons.Contains(person))
-                {
-                    role.AllPersons.Remove(person);
-                }
+                role.AllPersons.Remove(person);
             }
         }
 
@@ -150,7 +147,7 @@ namespace ServiceSchedule.Model
             // Clone the ServiceDataRoles if it is not null
             if (ServiceDataRoles != null)
             {
-                clonedService.ServiceDataRoles = new List<RoleDescription>(ServiceDataRoles);
+                clonedService.ServiceDataRoles = [.. ServiceDataRoles];
             }
 
             return clonedService;

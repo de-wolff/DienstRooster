@@ -6,11 +6,13 @@ namespace ServiceSchedule.Model
     [method: SetsRequiredMembers]
     public class ServiceData()
     {
-        private List<Service> services = new List<Service>();
-        private List<Person> mPersons = new List<Person>();
-        private List<RoleDescription> mRoles = new List<RoleDescription>();
+        private List<Service> services = [];
+        private List<Person> mPersons = [];
+        private List<RoleDescription> mRoles = [];
 
         public static readonly string StartLine = "dienst:";
+        internal static readonly char[] separator = [',', ';'];
+
 
         public List<Person> Persons
         {
@@ -40,8 +42,8 @@ namespace ServiceSchedule.Model
 
         internal static Service CreateNormalService(DateTime dt, IEnumerable<RoleDescription> functieBeschrijvingen, IList<Person> persons)
         {
-            Service service = new Service() { Date = dt + new TimeSpan(10, 0, 0) };
-            List<Role> roles = new();
+            Service service = new() { Date = dt + new TimeSpan(10, 0, 0) };
+            List<Role> roles = [];
             foreach (var functiebeschrijving in functieBeschrijvingen)
             {
                 Role? role = null;
@@ -203,14 +205,14 @@ namespace ServiceSchedule.Model
             }
         }
 
-        private void HandlePreferencesFromMail(string body, Action<DateTime, string> action)
+        static private void HandlePreferencesFromMail(string body, Action<DateTime, string> action)
         {
-            string[] lines = body.Split(new char[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            string[] lines = body.Split(separator, StringSplitOptions.RemoveEmptyEntries);
             foreach (var line in lines)
             {
                 if (line.Contains(StartLine))
                 {
-                    string[] parts = line.Substring(line.IndexOf(StartLine) + StartLine.Length).
+                    string[] parts = line[(line.IndexOf(StartLine) + StartLine.Length)..].
                         Split(',', StringSplitOptions.RemoveEmptyEntries);
                     if (parts.Length >= 2)
                     {
@@ -230,13 +232,13 @@ namespace ServiceSchedule.Model
             string mailtail = Settings.Default.MailTail;
             string mailsubject = Settings.Default.MailSubject;
             // prepare output containers per person (only for those with abbreviations)
-            Dictionary<string, SortedSet<DateTime>> persons = new Dictionary<string, SortedSet<DateTime>>();
-            Dictionary<string, SortedSet<string>> roles = new Dictionary<string, SortedSet<string>>();
+            Dictionary<string, SortedSet<DateTime>> persons = [];
+            Dictionary<string, SortedSet<string>> roles = [];
             foreach (var person in mPersons)
             {
                 var abbr = person.Abbreviation ?? string.Empty;
-                persons[abbr] = new SortedSet<DateTime>();
-                roles[abbr] = new SortedSet<string>();
+                persons[abbr] = [];
+                roles[abbr] = [];
             }
 
             // build role -> services map to avoid scanning all services repeatedly
@@ -248,7 +250,7 @@ namespace ServiceSchedule.Model
                     if (r?.RoleDescription == null) continue;
                     if (!servicesByRole.TryGetValue(r.RoleDescription, out var list))
                     {
-                        list = new List<Service>();
+                        list = [];
                         servicesByRole[r.RoleDescription] = list;
                     }
                     list.Add(d);
@@ -281,7 +283,7 @@ namespace ServiceSchedule.Model
                     continue;
                 if (persons[person.Abbreviation].Count == 0)
                     continue;
-                StringBuilder sb = new StringBuilder();
+                StringBuilder sb = new();
                 sb.AppendLine($"{salutation} {person.Name},");
                 sb.AppendLine($"{mailstart}");
                 sb.Append(string.Join(",", roles[person.Abbreviation]));
