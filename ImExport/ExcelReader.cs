@@ -103,9 +103,9 @@ namespace ServiceSchedule.ImExport
 
                     persons.Add(persoon);
 
-                    for (int i = 0; i < functiebeschrijvingen.Count; i++)
+                    for (int i = 0; i < roledescriptions.Count; i++)
                     {
-                        string? val = row.GetString(functiebeschrijvingen[i].Role);
+                        string? val = row.GetString(roledescriptions[i].Role);
                         if (!string.IsNullOrEmpty(val))
                         {
                             bool spare = false;
@@ -129,7 +129,7 @@ namespace ServiceSchedule.ImExport
                                     busy = true;
                                     break;
                             }
-                            functiebeschrijvingen[i].Persons.Add(new PersonDescription
+                            roledescriptions[i].Persons.Add(new PersonDescription
                             {
                                 Person = persoon,
                                 Spare = spare,
