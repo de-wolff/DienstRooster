@@ -242,9 +242,9 @@ namespace ServiceSchedule {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute(@"
-Zou jij binnen een week een reply op deze mail kunnen sturen, waarbij je een A zet achter de datum dat je niet kunt?
-(Of een V achter de datum die je voorkeur heeft?)
+        [global::System.Configuration.DefaultSettingValueAttribute(@"Zou jij binnen een week een antwoord op deze mail kunnen sturen, waarbij je een A zet achter de datum dat je niet kunt?
+Als je voorkeur hebt voor bepaalde data, zet dan een V achter die datum, anders kun je die datum leeg laten.
+Laat de komma achte de datum staan, dit is nodig voor een correcte verwerking.
 
 Deze email is automatisch aangemaakt, en de antwoorden worden ook automatsch verwerkt.
 Indien je vragen hebt over deze mail, stuur dan een mailtje naar jaap.de.wolff@pkn-zwijndrecht.nl
