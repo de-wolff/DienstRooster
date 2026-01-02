@@ -37,7 +37,6 @@ namespace ServiceSchedule.ImExport
                         Hide = row.GetBool("hide"),
                         Number = int.TryParse(row.GetString("number"), out int a) ? a : 1,
                     };
-                    var test = row.GetString("Type");
                     roledescriptions.Insert(0, description);
                     rowIndex++;
                 } while (true);
@@ -77,7 +76,7 @@ namespace ServiceSchedule.ImExport
             return roledescriptions;
         }
 
-        private static List<Person> ReadPersons(this Workbook wb, List<RoleDescription> functiebeschrijvingen)
+        private static List<Person> ReadPersons(this Workbook wb, List<RoleDescription> roledescriptions)
         {
             List<Person> persons = [];
             using Worksheet? ws_personen = wb?.GetWorkSheet(Settings.Default.ExcelSheetPersons);
@@ -433,6 +432,77 @@ namespace ServiceSchedule.ImExport
             List<Person> persons = wb.ReadPersons(jobdescriptions);
             List<Service> services = wb.ReadServices(jobdescriptions, persons, startDate, endDate);
             return new ServiceData() { Services = services, Persons = persons, Roles = jobdescriptions };
+        }
+        internal static ServiceData? UpdateFromExcel(this Workbook wb, ServiceData serviceData, uint jaar, uint kwartaal)
+        {
+            DateTime startDate = new((int)jaar, (int)((kwartaal - 1) * 3 + 1), 1);
+            DateTime endDate = startDate.AddMonths(3).AddDays(-1);
+            List<RoleDescription> jobdescriptions = wb.ReadRoles();
+            List<Person> persons = wb.ReadPersons(jobdescriptions);
+            foreach (var p in persons)
+            {
+                var existingPerson = serviceData.Persons.Where(per => per.Abbreviation.Equals(p.Abbreviation)).FirstOrDefault();
+                if (existingPerson == null)
+                {
+                    // Add new person
+                    serviceData.Persons.Add(p);
+                }
+                else
+                {
+                    // Update existing person
+                    existingPerson.Assign(p);
+                }
+            }
+            foreach (var rd in jobdescriptions)
+            {
+                var existingRd = serviceData.Roles.Where(r => r.Role.Equals(rd.Role)).FirstOrDefault();
+                if (existingRd != null)
+                {
+                    // Update existing role description
+                    existingRd.Assign(rd, serviceData.Persons, serviceData.Roles );
+                }
+                else
+                {
+                    rd.UpdatePersons(serviceData.Persons);
+                    rd.UpdateRoles(serviceData.Roles);
+                    // Add new role description
+                    serviceData.Roles.Add(rd);
+                }
+            }
+
+            List<Service> services = wb.ReadServices(jobdescriptions, persons, startDate, endDate);
+            foreach (var service in services)
+            {
+                var existingService = serviceData.Services.Where(s => s.Date.Date == service.Date.Date).FirstOrDefault();
+                if (existingService != null)
+                {
+                    foreach (var role in service.Roles)
+                    {
+                        var existingRole = existingService.Roles.Where(r => r.RoleDescription.Role == role.RoleDescription.Role).FirstOrDefault();
+                        if (( existingRole != null )  && (existingRole.RoleDescription.AddedPersons.Count > 0))
+                        {
+                            existingRole.AllPersons.AddRange(existingRole.RoleDescription.AddedPersons.Select(p=>p.Person));
+                        }
+                        if (existingRole == null)
+                        {
+                            // Add new role
+                            existingService.Roles.Add(role);
+                        }
+                        else if (existingRole.GetType() != role.GetType())
+                        {
+                        }
+                        /*
+                        else 
+                            existingRole.Assign(role, serviceData.Persons);*/
+                    }
+                }
+                else
+                {
+                    // Add new service
+                    serviceData.Services.Add(service);
+                }
+            }
+            return serviceData;
         }
     }
 }

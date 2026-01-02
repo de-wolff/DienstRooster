@@ -152,7 +152,7 @@
                 </ContextMenu>
             </DataGrid.ContextMenu>
         </DataGrid>
-        <Button Name="Create" Grid.Row="3" Grid.Column="9" Command="{Binding CmdStart}">
+        <Button Name="Create" Grid.Row="3" Grid.Column="9" Command="{Binding CmdStart}" Visibility="{Binding CreateMode, Converter={StaticResource b2iconv}}">
             <Path Stretch="Uniform" Data="{StaticResource import}" Stroke="Black"  Fill="Black"  Width="32" Height="32" />
         </Button>
         <Button Name="Send" Grid.Row="5" Grid.Column="9" Command="{Binding CmdSend}" Visibility="{Binding CreateMode, Converter={StaticResource b2iconv}}">
@@ -167,6 +167,14 @@
         <Button Name="Excel" Grid.Row="11" Grid.Column="9" Command="{Binding CmdCreateDocument}" Visibility="{Binding CreateMode, Converter={StaticResource b2iconv}}">
             <Path Stretch="Uniform" Data="{StaticResource microsoft-excel}" Stroke="Black"  Fill="Black" Width="32" Height="32" />
         </Button>
+        <Button Name="New" Grid.Row="1" Grid.Column="9" Command="{Binding CmdFromExcel}" Visibility="{Binding CreateMode, Converter={StaticResource b2vconv}}">
+            New
+        </Button>
+        <Button Name="Merge" Grid.Row="3" Grid.Column="9" Command="{Binding CmdMergeExcel}" Visibility="{Binding CreateMode, Converter={StaticResource b2vconv}}">
+            Merge
+        </Button>
+
+
         <Button Name="Defaults" Grid.Row="13" Grid.Column="9" Click="Defaults_Click" Visibility="{Binding CreateMode, Converter={StaticResource b2vconv}}">
             <Path Stretch="Uniform" Data="{StaticResource settings}" Fill="Black" Width="32" Height="32" />
         </Button>

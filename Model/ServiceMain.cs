@@ -31,11 +31,14 @@ namespace ServiceSchedule.Model
         { get { return new AsyncRelayCommand(OnSave); } }
 
         public ICommand CmdStart
-        { get { return new AsyncRelayCommand(OnStart); } }
+        { get { return new RelayCommand(OnStart); } }
 
         public ICommand CmdMerge
         { get { return new AsyncRelayCommand(OnMerge); } }
-
+        public ICommand CmdFromExcel
+        { get { return new AsyncRelayCommand(OnFromExcel); } }
+        public ICommand CmdMergeExcel
+        { get { return new AsyncRelayCommand(OnMergeExcel); } }
         public ICommand CmdCreateDocument
         { get { return new AsyncRelayCommand(OnCreateDocument); } }
 
@@ -387,13 +390,8 @@ namespace ServiceSchedule.Model
             sw1.Close();
         }
 
-        internal async Task OnStart()
+        internal async Task OnFromExcel()
         {
-            if (CreateMode == false)
-            {
-                CreateMode = true;
-                return;
-            }
             await Task.Run(async () =>
             {
                 using ExcelWrapper excelWrapper = new();
@@ -411,6 +409,31 @@ namespace ServiceSchedule.Model
                     CreateMode = false;
                 }
             });
+
+        }
+        internal async Task OnMergeExcel()
+            {
+                await Task.Run(async () =>
+                {
+                    using ExcelWrapper excelWrapper = new();
+                    using Workbook? wb = excelWrapper.OpenWorkbookWrapper(ExcelFile);
+                    ServiceData? newData = wb!.UpdateFromExcel(serviceData, Date.Year, Date.Quarter);
+    
+                    if (newData != null && serviceData != null)
+                    {
+                        await SaveToJsonAsync();
+                        await FillUI();
+                        CreateMode = false;
+                    }
+                });
+        }
+        internal void OnStart()
+        {
+            if (CreateMode == false)
+            {
+                CreateMode = true;
+                return;
+            }
         }
 
         internal void DeleteDienst()

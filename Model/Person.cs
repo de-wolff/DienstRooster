@@ -25,12 +25,12 @@ namespace ServiceSchedule.Model
         public static List<Person> EmptyPersonenList
         { get { return emptypersonenlist; } }
 
-        public string? Title { get; init; }
-        public string? Prefix { get; init; }
-        public string Surname { get; init; }
+        public string? Title { get; set; }
+        public string? Prefix { get; set; }
+        public string Surname { get; set; }
         public string Abbreviation { get; init; }
-        public string? Phone { get; init; }
-        public string? Email { get; init; }
+        public string? Phone { get; set; }
+        public string? Email { get; set; }
         public Person? Companion { get; set; } = null;
 
         [JsonIgnore]
@@ -94,6 +94,15 @@ namespace ServiceSchedule.Model
         public override int GetHashCode()
         {
             return HashCode.Combine(Abbreviation, Title, Prefix, Surname, Phone, Email);
+        }
+
+        internal void Assign(Person p)
+        {
+            Title = p.Title;
+            Prefix = p.Prefix;
+            Surname = p.Surname;
+            Phone = p.Phone;
+            Email = p.Email;
         }
     }
 }
