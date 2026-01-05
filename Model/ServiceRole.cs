@@ -2,7 +2,13 @@
 {
     public class ServiceRole
     {
+        #region Private Fields
+
         private bool active;
+
+        #endregion Private Fields
+
+        #region Public Properties
 
         public bool Active
         {
@@ -62,9 +68,11 @@
             }
         }
 
-        public Role? Role { get; set; }
-        public string Name => Description?.Role ?? string.Empty;
-        public Service? Service { get; init; }
         public RoleDescription? Description { get; init; }
+        public string Name => Description?.Role ?? string.Empty;
+        public Role? Role { get; set; }
+        public Service? Service { get; init; }
+
+        #endregion Public Properties
     }
 }

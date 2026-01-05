@@ -24,10 +24,15 @@ namespace ServiceSchedule.Helpers
     /// <exception cref="ArgumentNullException">Thrown if <paramref name="execute"/> is <see langword="null"/>.</exception>
     internal class AsyncRelayCommand(Func<Task> execute, Func<bool>? canExecute) : ICommand
     {
-        private readonly Func<Task> executedMethod = execute ?? throw new ArgumentNullException("execute");
-        private readonly Func<bool>? canExecuteMethod = canExecute;
+        #region Private Fields
 
-        public event EventHandler? CanExecuteChanged;
+        private readonly Func<bool>? canExecuteMethod = canExecute;
+        private readonly Func<Task> executedMethod = execute ?? throw new ArgumentNullException("execute");
+
+        #endregion Private Fields
+
+        #region Public Constructors
+
         /// <summary>
         /// Initializes a new instance of the <see cref="AsyncRelayCommand"/> class with the specified asynchronous
         /// execute action.
@@ -39,12 +44,23 @@ namespace ServiceSchedule.Helpers
         {
         }
 
+        #endregion Public Constructors
+
+        #region Public Events
+
+        public event EventHandler? CanExecuteChanged;
+
+        #endregion Public Events
+
+        #region Public Methods
+
         /// <summary>
         /// Determines whether the command can execute in its current state.
         /// </summary>
         /// <param name="parameter">An optional parameter used by the command. This value is not used in the default implementation.</param>
         /// <returns><see langword="true"/> if the command can execute; otherwise, <see langword="false"/>.</returns>
         public bool CanExecute(object? parameter) => canExecuteMethod == null || canExecuteMethod();
+
         /// <summary>
         /// Executes the associated command logic asynchronously.
         /// </summary>
@@ -54,6 +70,7 @@ namespace ServiceSchedule.Helpers
         /// required.</remarks>
         /// <param name="parameter">An optional parameter to be passed to the command. This value may be <see langword="null"/>.</param>
         public async void Execute(object? parameter) => await executedMethod();
+
         /// <summary>
         /// Raises the <see cref="CanExecuteChanged"/> event to indicate that the ability of the command to execute has
         /// changed.
@@ -62,5 +79,7 @@ namespace ServiceSchedule.Helpers
         /// may have changed.  Subscribers to the <see cref="CanExecuteChanged"/> event will be notified so they can
         /// update their UI or logic accordingly.</remarks>
         public void OnCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
+
+        #endregion Public Methods
     }
 }

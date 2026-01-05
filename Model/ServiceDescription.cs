@@ -2,9 +2,13 @@
 {
     internal class ServiceDescription
     {
-        public bool OnlyRequired { get; set; } = false;
-        public DateTime Date { get; set; }
+        #region Public Properties
+
         public string? Comment { get; set; }
+        public DateTime Date { get; set; }
+        public bool OnlyRequired { get; set; } = false;
         public List<Role> Roles { get; set; } = [];
+
+        #endregion Public Properties
     }
 }

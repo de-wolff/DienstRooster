@@ -16,22 +16,50 @@ namespace ServiceSchedule.Model
     /// to notify listeners when changes occur. </para></remarks>
     internal class RolePersons : Role, INotifyPropertyChanged
     {
-        private List<Container<Person>>? container;
+        #region Private Fields
+
         private bool _modified;
+        private List<Container<Person>>? container;
+
+        #endregion Private Fields
+
+        #region Public Constructors
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="RolePersons"/> class.
+        /// </summary>
+        /// <remarks>Use this constructor to create a new <see cref="RolePersons"/> object with default
+        /// property values.</remarks>
+        public RolePersons()
+        {
+            Service = Service.Default;
+            RoleDescription = RoleDescription.Default;
+        }
+
+        #endregion Public Constructors
+
+        #region Public Events
 
         public event PropertyChangedEventHandler? PropertyChanged;
-        /// <summary>
-        /// Gets or sets the collection of persons associated with this instance.
-        /// </summary>
-        public List<Person> Persons { get; set; } = [];
 
-        [JsonIgnore]
-        public override bool IsFilled => Persons.Count >= RoleDescription.Number;
-        public override RoleDescription RoleDescription { get; set; }
+        #endregion Public Events
+
+        #region Public Properties
+
         /// <summary>
         /// Gets or sets the collection of all persons capable for this role.
         /// </summary>
         public override List<Person> AllPersons { get; set; } = [];
+
+        /// <summary>
+        /// Gets the collection of persons that are currently available, excluding those that have been marked as
+        /// excluded because they are in a conflicting role
+        /// </summary>
+        /// <remarks>The returned collection is dynamically filtered from <see cref="AllPersons"/> and
+        /// does not include any persons present in the excluded set.</remarks>
+        [JsonIgnore]
+        public override IEnumerable<Person> AvailablePersons => AllPersons.Where(p => !GetExcluded().Contains(p));
+
         /// <summary>
         /// Gets the container that manages the collection of <see cref="Person"/> objects.
         /// </summary>
@@ -56,28 +84,9 @@ namespace ServiceSchedule.Model
                 return container;
             }
         }
-        /// <summary>
-        /// Raises the <c>PropertyChanged</c> event for the <c>AvailablePersons</c> property on all roles whose
-        /// descriptions are included in the exclusion list.
-        /// </summary>
-        /// <remarks>This method checks each role in the associated service and triggers a property change
-        /// notification for <c>AvailablePersons</c> if the role's description matches an entry in the exclusion list.
-        /// This is typically used to update data bindings or UI elements that depend on the <c>AvailablePersons</c>
-        /// property.</remarks>
-        private void ExcludeChanged()
-        {
-            if (Service != null)
-            {
 
-                foreach (var role in Service.Roles)
-                {
-                    if (RoleDescription.Exclude.Contains(role.RoleDescription))
-                    {
-                        role.RaisePropertyChanged(nameof(AvailablePersons));
-                    }
-                }
-            }
-        }
+        [JsonIgnore]
+        public override bool IsFilled => Persons.Count >= RoleDescription.Number;
 
         public override bool Modified
         {
@@ -89,15 +98,16 @@ namespace ServiceSchedule.Model
             }
         }
 
-        public override Service Service { get; set; }
         /// <summary>
-        /// Gets the collection of persons that are currently available, excluding those that have been marked as
-        /// excluded because they are in a conflicting role
+        /// Gets or sets the collection of persons associated with this instance.
         /// </summary>
-        /// <remarks>The returned collection is dynamically filtered from <see cref="AllPersons"/> and
-        /// does not include any persons present in the excluded set.</remarks>
-        [JsonIgnore]
-        public override IEnumerable<Person> AvailablePersons => AllPersons.Where(p => !GetExcluded().Contains(p));
+        public List<Person> Persons { get; set; } = [];
+        public override RoleDescription RoleDescription { get; set; }
+        public override Service Service { get; set; }
+
+        #endregion Public Properties
+
+        #region Public Methods
 
         public List<Person> GetExcluded()
         {
@@ -116,21 +126,27 @@ namespace ServiceSchedule.Model
             }
             return excluded;
         }
-        /// <summary>
-        /// Initializes a new instance of the <see cref="RolePersons"/> class.
-        /// </summary>
-        /// <remarks>Use this constructor to create a new <see cref="RolePersons"/> object with default
-        /// property values.</remarks>
-        public RolePersons()
+
+        public override IEnumerable<Person> GetPersons()
         {
-            Service = Service.Default;
-            RoleDescription = RoleDescription.Default;
+            foreach (var p in Persons)
+            { yield return p; }
+        }
+
+        public override void RaisePropertyChanged(string propertyName)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
         public override string ToString()
-        {            
+        {
             return Persons.Count != 0 ? string.Join("\n", Persons) : "<onbekend>";
         }
+
+        #endregion Public Methods
+
+        #region Internal Methods
+
         /// <summary>
         /// Adds each <see cref="Person"/> from the specified collection to the <c>AllPersons</c> list if the person's
         /// abbreviation is included in the <c>RoleDescription.Persons</c> set.
@@ -147,6 +163,7 @@ namespace ServiceSchedule.Model
                 }
             }
         }
+
         /// <summary>
         /// Returns a sequence of <see cref="Person"/> objects, including the original collection and any additional
         /// persons associated with roles in the specified service that are marked for exclusion.
@@ -184,15 +201,32 @@ namespace ServiceSchedule.Model
             }
         }
 
-        public override IEnumerable<Person> GetPersons()
+        #endregion Internal Methods
+
+        #region Private Methods
+
+        /// <summary>
+        /// Raises the <c>PropertyChanged</c> event for the <c>AvailablePersons</c> property on all roles whose
+        /// descriptions are included in the exclusion list.
+        /// </summary>
+        /// <remarks>This method checks each role in the associated service and triggers a property change
+        /// notification for <c>AvailablePersons</c> if the role's description matches an entry in the exclusion list.
+        /// This is typically used to update data bindings or UI elements that depend on the <c>AvailablePersons</c>
+        /// property.</remarks>
+        private void ExcludeChanged()
         {
-            foreach (var p in Persons)
-            { yield return p; }
-        }
-        public override void RaisePropertyChanged(string propertyName)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            if (Service != null)
+            {
+                foreach (var role in Service.Roles)
+                {
+                    if (RoleDescription.Exclude.Contains(role.RoleDescription))
+                    {
+                        role.RaisePropertyChanged(nameof(AvailablePersons));
+                    }
+                }
+            }
         }
 
+        #endregion Private Methods
     }
 }

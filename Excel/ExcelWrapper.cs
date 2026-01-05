@@ -6,11 +6,27 @@ namespace ServiceSchedule.Excel
 {
     internal class ExcelWrapper : IDisposable
     {
-        private InteropExcel.Application mApp;
+
+        #region Private Fields
+
+        readonly private InteropExcel.Application mApp;
+
+        #endregion Private Fields
+
+        #region Public Constructors
 
         public ExcelWrapper()
         {
             mApp = new InteropExcel.Application();
+        }
+
+        #endregion Public Constructors
+
+        #region Public Methods
+
+        public Workbook? CreateWorkbookWrapper(string file, bool create = true)
+        {
+            return new Workbook(mApp, file, create);
         }
 
         public void Dispose()
@@ -28,9 +44,7 @@ namespace ServiceSchedule.Excel
             return null;
         }
 
-        public Workbook? CreateWorkbookWrapper(string file, bool create = true)
-        {
-            return new Workbook(mApp, file, create);
-        }
+        #endregion Public Methods
+
     }
 }

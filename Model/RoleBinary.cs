@@ -5,26 +5,38 @@ namespace ServiceSchedule.Model
 {
     internal class RoleBinary : Role, INotifyPropertyChanged
     {
-        private bool _value;
+        #region Private Fields
+
         private bool _modified;
+        private bool _value;
+
+        #endregion Private Fields
+
+        #region Public Constructors
+
+        public RoleBinary()
+        {
+            Service = Service.Default;
+            RoleDescription = RoleDescription.Default;
+        }
+
+        #endregion Public Constructors
+
+        #region Public Events
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        public bool Value
-        {
-            get => _value;
-            set
-            {
-                _value = value;
-                Modified = true;
-            }
-        }
+        #endregion Public Events
+
+        #region Public Properties
 
         [JsonIgnore]
         public override List<Person> AllPersons { get; set; } = [];
 
+        [JsonIgnore]
+        public override IEnumerable<Person> AvailablePersons => AllPersons;
+
         public override bool IsFilled => true;
-        public override RoleDescription RoleDescription { get; set; }
 
         public override bool Modified
         {
@@ -36,19 +48,23 @@ namespace ServiceSchedule.Model
             }
         }
 
+        public override RoleDescription RoleDescription { get; set; }
+
         public override Service Service { get; set; }
-        [JsonIgnore]
-        public override IEnumerable<Person> AvailablePersons => AllPersons;
-        public RoleBinary()
+
+        public bool Value
         {
-            Service = Service.Default;
-            RoleDescription = RoleDescription.Default;
+            get => _value;
+            set
+            {
+                _value = value;
+                Modified = true;
+            }
         }
 
-        public override string ToString()
-        {
-            return Value ? RoleDescription.Role : string.Empty;
-        }
+        #endregion Public Properties
+
+        #region Public Methods
 
         public override IEnumerable<Person> GetPersons()
         {
@@ -57,9 +73,17 @@ namespace ServiceSchedule.Model
                 yield return p.Person;
             }
         }
+
         public override void RaisePropertyChanged(string propertyName)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
+
+        public override string ToString()
+        {
+            return Value ? RoleDescription.Role : string.Empty;
+        }
+
+        #endregion Public Methods
     }
 }

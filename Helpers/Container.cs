@@ -2,6 +2,32 @@
 {
     public class Container<T>
     {
+        #region Private Fields
+
+        private readonly int _Index;
+
+        private readonly Action<T, T> _OnModify;
+
+        private readonly List<T> _Parent;
+
+        private T _Value;
+
+        #endregion Private Fields
+
+        #region Private Constructors
+
+        private Container(T value, List<T> parent, Action<T, T> onModify, int index)
+        {
+            _Value = value;
+            _Parent = parent;
+            _Index = index;
+            _OnModify = onModify;
+        }
+
+        #endregion Private Constructors
+
+        #region Public Properties
+
         public T Value
         {
             get => _Value;
@@ -15,23 +41,9 @@
             }
         }
 
-        private readonly List<T> _Parent;
-        private readonly int _Index;
-        private T _Value;
-        private readonly Action<T, T> _OnModify;
+        #endregion Public Properties
 
-        private Container(T value, List<T> parent, Action<T, T> onModify, int index)
-        {
-            _Value = value;
-            _Parent = parent;
-            _Index = index;
-            _OnModify = onModify;
-        }
-
-        public override string ToString()
-        {
-            return _Value?.ToString() ?? string.Empty;
-        }
+        #region Public Methods
 
         public static List<Container<T>> FromList(List<T> list, Action<T, T> onModify)
         {
@@ -43,5 +55,12 @@
             }
             return result;
         }
+
+        public override string ToString()
+        {
+            return _Value?.ToString() ?? string.Empty;
+        }
+
+        #endregion Public Methods
     }
 }

@@ -12,10 +12,49 @@ namespace ServiceSchedule.Model
     /// property values change, which is useful for data binding scenarios. </para></remarks>
     public class RolePerson : Role, INotifyPropertyChanged
     {
+        #region Private Fields
+
         private bool _modified;
         private Person? _person;
 
+        #endregion Private Fields
+
+        #region Public Constructors
+
+        public RolePerson()
+        {
+            Service = Service.Default;
+            RoleDescription = RoleDescription.Default;
+        }
+
+        #endregion Public Constructors
+
+        #region Public Events
+
         public event PropertyChangedEventHandler? PropertyChanged;
+
+        #endregion Public Events
+
+        #region Public Properties
+
+        public override List<Person> AllPersons { get; set; } = [];
+
+        [JsonIgnore]
+        public override IEnumerable<Person> AvailablePersons => AllPersons.Where(p => !GetExcluded().Contains(p));
+
+        [JsonIgnore]
+        public override bool IsFilled => Person != null;
+
+        public override bool Modified
+        {
+            get => _modified;
+            set
+            {
+                _modified = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Modified)));
+            }
+        }
+
         /// <summary>
         /// Gets or sets the associated <see cref="Person"/> for this instance.
         /// </summary>
@@ -47,46 +86,15 @@ namespace ServiceSchedule.Model
                 Modified = true;
             }
         }
-        /// <summary>
-        /// Raises a property changed notification for the <see cref="AvailablePersons"/> property on roles whose
-        /// descriptions are included in the exclusion list.
-        /// </summary>
-        /// <remarks>This method iterates through all roles in the associated <c>Service</c> and triggers
-        /// a property change notification for <c>AvailablePersons</c> on each role whose description matches an entry
-        /// in <c>RoleDescription.Exclude</c>. No action is taken if <c>Service</c> is <see langword="null"/>.</remarks>
-        private void ExcludeChanged()
-        {
-            if (Service != null)
-            {
-                foreach (var role in Service.Roles)
-                {
-                    if (RoleDescription.Exclude.Contains(role.RoleDescription))
-                    {
-                        role.RaisePropertyChanged(nameof(AvailablePersons));
-                    }
-                }
-            }
-        }
-
-
-        [JsonIgnore]
-        public override bool IsFilled => Person != null;
 
         public override RoleDescription RoleDescription { get; set; }
-        public override List<Person> AllPersons { get; set; } = [];
 
-        [JsonIgnore]
-        public override IEnumerable<Person> AvailablePersons => AllPersons.Where(p => !GetExcluded().Contains(p));
+        public override Service Service { get; set; }
 
-        public override bool Modified
-        {
-            get => _modified;
-            set
-            {
-                _modified = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Modified)));
-            }
-        }
+        #endregion Public Properties
+
+        #region Public Methods
+
         public List<Person> GetExcluded()
         {
             List<Person> excluded = [];
@@ -105,9 +113,6 @@ namespace ServiceSchedule.Model
             return excluded;
         }
 
-
-        public override Service Service { get; set; }
-
         public override IEnumerable<Person> GetPersons()
         {
             if (Person != null)
@@ -116,16 +121,19 @@ namespace ServiceSchedule.Model
             }
         }
 
-        public RolePerson()
+        public override void RaisePropertyChanged(string propertyName)
         {
-            Service = Service.Default;
-            RoleDescription = RoleDescription.Default;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
         public override string ToString()
         {
             return Person?.ToString() ?? "<onbekend>";
         }
+
+        #endregion Public Methods
+
+        #region Internal Methods
 
         internal void CalculatePersons(IEnumerable<Person> persons)
         {
@@ -157,10 +165,32 @@ namespace ServiceSchedule.Model
                 }
             }
         }
-        public override void RaisePropertyChanged(string propertyName)
+
+        #endregion Internal Methods
+
+        #region Private Methods
+
+        /// <summary>
+        /// Raises a property changed notification for the <see cref="AvailablePersons"/> property on roles whose
+        /// descriptions are included in the exclusion list.
+        /// </summary>
+        /// <remarks>This method iterates through all roles in the associated <c>Service</c> and triggers
+        /// a property change notification for <c>AvailablePersons</c> on each role whose description matches an entry
+        /// in <c>RoleDescription.Exclude</c>. No action is taken if <c>Service</c> is <see langword="null"/>.</remarks>
+        private void ExcludeChanged()
         {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            if (Service != null)
+            {
+                foreach (var role in Service.Roles)
+                {
+                    if (RoleDescription.Exclude.Contains(role.RoleDescription))
+                    {
+                        role.RaisePropertyChanged(nameof(AvailablePersons));
+                    }
+                }
+            }
         }
 
+        #endregion Private Methods
     }
 }

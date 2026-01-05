@@ -16,72 +16,73 @@ namespace ServiceSchedule.Model
 {
     internal class ServiceMain : INotifyPropertyChanged
     {
-        private static readonly string DateColumn = Settings.Default.DateColumn;
+
+        #region Private Fields
+
         private static readonly string CommentsColumn = Settings.Default.CommentsColumn;
-
-        private string? mExcelFile;
-        private bool createMode = false;
-        private ServiceData? serviceData;
-        private readonly Dispatcher? dispatcher;
-
-        public ICommand CmdSend
-        { get { return new AsyncRelayCommand(OnSend); } }
-
-        public ICommand CmdSave
-        { get { return new AsyncRelayCommand(OnSave); } }
-
-        public ICommand CmdStart
-        { get { return new RelayCommand(OnStart); } }
-
-        public ICommand CmdMerge
-        { get { return new AsyncRelayCommand(OnMerge); } }
-        public ICommand CmdFromExcel
-        { get { return new AsyncRelayCommand(OnFromExcel); } }
-        public ICommand CmdMergeExcel
-        { get { return new AsyncRelayCommand(OnMergeExcel); } }
-        public ICommand CmdCreateDocument
-        { get { return new AsyncRelayCommand(OnCreateDocument); } }
-
-        [JsonIgnore]
-        public string TextButtonNew { get; init; } = Settings.Default.ButtonNew;
-
-        [JsonIgnore]
-        public string TextButtonSendEmail { get; init; } = Settings.Default.ButtonSendEmail;
-
-        [JsonIgnore]
-        public string TextButtonFillSchedule { get; init; } = Settings.Default.ButtonFillSchedule;
-
-        [JsonIgnore]
-        public string TextButtonCreateExcel { get; init; } = Settings.Default.ButtonCreateExcel;
-
-        public string TextQuarter { get; init; } = Settings.Default.TextQuarter;
-        public string TextYear { get; init; } = Settings.Default.TextYear;
-        public string TextFile { get; init; } = Settings.Default.TextFile;
-
-        [JsonIgnore]
-        public DataTable Services { get; set; } = new DataTable();
-
-        [JsonIgnore]
-        public DataRowView? SelectedService
-        {
-            get => _selectedService;
-            set
-            {
-                _selectedService = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectedService)));
-            }
-        }
-
-        private DataRowView? _selectedService;
-
+        private static readonly string DateColumn = Settings.Default.DateColumn;
         private static readonly JsonSerializerOptions jsonOptions = new()
         {
             WriteIndented = true,
             ReferenceHandler = ReferenceHandler.Preserve
         };
 
+        private readonly Dispatcher? dispatcher;
+        private DataRowView? _selectedService;
+        private bool createMode = false;
+        private string? mExcelFile;
+        private ServiceData? serviceData;
+
+        #endregion Private Fields
+
+        #region Public Constructors
+
+        [SetsRequiredMembers]
+        public ServiceMain(Dispatcher dispatcher)
+        {
+            this.dispatcher = dispatcher;
+            ExcelFile = Settings.Default.BaseFile;
+            Quarter = Settings.Default.Quarter;
+            Year = Settings.Default.Year;
+        }
+
+        public ServiceMain()
+        {
+            using FileStream sw1 = File.OpenRead("dummy.json");
+            serviceData = JsonSerializer.Deserialize<ServiceData>(sw1, jsonOptions);
+            sw1.Close();
+            Task.Run(() => FillUI());
+        }
+
+        #endregion Public Constructors
+
+        #region Public Events
+
         public event PropertyChangedEventHandler? PropertyChanged;
 
+        #endregion Public Events
+
+        #region Public Properties
+
+        public ICommand CmdCreateDocument
+        { get { return new AsyncRelayCommand(OnCreateDocument); } }
+
+        public ICommand CmdFromExcel
+        { get { return new AsyncRelayCommand(OnFromExcel); } }
+
+        public ICommand CmdMerge
+        { get { return new AsyncRelayCommand(OnMerge); } }
+
+        public ICommand CmdMergeExcel
+        { get { return new AsyncRelayCommand(OnMergeExcel); } }
+
+        public ICommand CmdSave
+        { get { return new AsyncRelayCommand(OnSave); } }
+
+        public ICommand CmdSend
+        { get { return new AsyncRelayCommand(OnSend); } }
+        public ICommand CmdStart
+        { get { return new RelayCommand(OnStart); } }
         public bool CreateMode
         {
             get => createMode;
@@ -102,167 +103,48 @@ namespace ServiceSchedule.Model
             }
         }
 
-        public uint Year
-        { get => Date.Year; set => Date.Year = value; }
-
         public uint Quarter { get => Date.Quarter; set => Date.Quarter = value; }
-        public string Title { get { return Path.GetFileNameWithoutExtension(JsonSpecificFileName); } }
 
-        private class SimpleDate
+        [JsonIgnore]
+        public DataRowView? SelectedService
         {
-            private uint quarter;
-            private uint year;
-
-            public uint Quarter
+            get => _selectedService;
+            set
             {
-                get => quarter;
-                set
-                {
-                    quarter = value;
-                }
-            }
-
-            public uint Year
-            {
-                get => year;
-                set
-                {
-                    year = value;
-                }
+                _selectedService = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectedService)));
             }
         }
-
-        private SimpleDate Date { get; set; } = new SimpleDate();
 
         public ServiceData? ServiceData { get => serviceData; set => serviceData = value; }
 
-        [SetsRequiredMembers]
-        public ServiceMain(Dispatcher dispatcher)
-        {
-            this.dispatcher = dispatcher;
-            ExcelFile = Settings.Default.BaseFile;
-            Quarter = Settings.Default.Quarter;
-            Year = Settings.Default.Year;
-        }
+        [JsonIgnore]
+        public DataTable Services { get; set; } = new DataTable();
 
-        public ServiceMain()
-        {
-            using FileStream sw1 = File.OpenRead("dummy.json");
-            serviceData = JsonSerializer.Deserialize<ServiceData>(sw1, jsonOptions);
-            sw1.Close();
-            Task.Run(() => FillUI());
+        [JsonIgnore]
+        public string TextButtonCreateExcel { get; init; } = Settings.Default.ButtonCreateExcel;
 
-        }
+        [JsonIgnore]
+        public string TextButtonFillSchedule { get; init; } = Settings.Default.ButtonFillSchedule;
 
-        public void Init()
-        {
-            try
-            {
-                LoadFromJson();
-                Task.Run(() => FillUI());
-            }
-            catch (Exception)
-            {
-                CreateMode = true;
-            }
-        }
-        internal async Task  AddServiceColumn(DataTable table, string? columnName, Type type)
-        {
-            if ((dispatcher != null) && (dispatcher != Dispatcher.CurrentDispatcher) && false)
-            {
-                await dispatcher.BeginInvoke(() => table.Columns.Add(columnName, type));
-            }
-            else
-            {
-                table.Columns.Add(columnName, type);
-            }
-        }
-        internal async Task<DataTable> CreateTable()
-        {
-            if ((dispatcher != null) && (dispatcher != Dispatcher.CurrentDispatcher) && false)
-            {
-                return await dispatcher.InvokeAsync(() =>
-                {
-                    return new DataTable();
-                });
-            }
-            else
-            {
-                return new DataTable();
-            }
-        }
-        internal async Task FillUI()
-        {
-            DataTable table = new();
+        [JsonIgnore]
+        public string TextButtonNew { get; init; } = Settings.Default.ButtonNew;
 
-            if (serviceData != null)
-            {
-                if (!table.Columns.Contains(DateColumn))
-                {
-//                    await AddServiceColumn(table, DateColumn, typeof(Service));
-                    table.Columns.Add(DateColumn, typeof(Service));
-                }
-                if (!table.Columns.Contains(CommentsColumn))
-                {
-//                    await AddServiceColumn(table, CommentsColumn, typeof(Service));
-                    table.Columns.Add(CommentsColumn, typeof(Service));
-                }
-                var roles = serviceData.Roles as IEnumerable<RoleDescription>;
-                foreach (RoleDescription fb in roles.Reverse())
-                {
-                    if (!table.Columns.Contains(fb.Role) && !fb.Hide)
-                    {
-                        table.Columns.Add(fb.Role, fb.GetRoleType());
-//                        await AddServiceColumn(table, fb.Role, fb.GetRoleType());
-                    }
-                }
-                Services = table;
-                foreach (Service service in serviceData.Services)
-                {
-                    DataRow dataRow = ServiceToRow(Services, service);
-                    if ((dispatcher != null) && (dispatcher != Dispatcher.CurrentDispatcher))
-                    {
-                        await dispatcher.BeginInvoke(() => Services.Rows.Add(dataRow));
-                    }
-                    else
-                    {
-                        table.Rows.Add(dataRow);
-                    }
-                }
-            }
-}
+        [JsonIgnore]
+        public string TextButtonSendEmail { get; init; } = Settings.Default.ButtonSendEmail;
+        public string TextFile { get; init; } = Settings.Default.TextFile;
+        public string TextQuarter { get; init; } = Settings.Default.TextQuarter;
+        public string TextYear { get; init; } = Settings.Default.TextYear;
+        public string Title
+        { get { return Path.GetFileNameWithoutExtension(JsonSpecificFileName); } }
 
-        internal static DataRow ServiceToRow(DataTable table, Service service)
-        {
-            DataRow dataRow = table.NewRow();
-            dataRow[DateColumn] = service;
-            dataRow[CommentsColumn] = service;
-            foreach (Role functie in service.Roles)
-            {
-                if (!functie.RoleDescription.Hide)
-                    dataRow[functie.RoleDescription.Role] = functie;
-            }
-            return dataRow;
-        }
+        public uint Year
+        { get => Date.Year; set => Date.Year = value; }
+        #endregion Public Properties
 
-        internal async Task ReplaceSelectedService(Service service)
-        {
-            if (SelectedService != null)
-            {
-                int index = Services!.Rows.IndexOf(SelectedService.Row);
-                if (SelectedService.Row.ItemArray[0] is not Service selectedService) return;
-                int? serviceIndex = serviceData?.Services.IndexOf(selectedService);
-                if (index == -1)
-                    return;
-                if (serviceIndex == null || serviceIndex == -1)
-                    return;
-                serviceData?.Services.RemoveAt(serviceIndex.Value);
-                serviceData?.Services.Insert(serviceIndex.Value, service);
-                Services.Rows.RemoveAt(index);
-                Services.Rows.InsertAt(ServiceToRow(Services, service), index);
-                await OnSave();
-            }
-        }
+        #region Private Properties
+
+        private SimpleDate Date { get; set; } = new SimpleDate();
 
         private string JsonGenericFileName
         {
@@ -284,22 +166,21 @@ namespace ServiceSchedule.Model
             }
         }
 
-        private void LoadFromJson()
+        #endregion Private Properties
+
+        #region Public Methods
+
+        public void Init()
         {
-            using FileStream sw = File.OpenRead(JsonGenericFileName);
-            SimpleDate? date;
             try
             {
-                date = JsonSerializer.Deserialize<SimpleDate>(sw, jsonOptions);
+                LoadFromJson();
+                Task.Run(() => FillUI());
             }
-            finally
-            { sw.Close(); }
-            if (date != null)
-                this.Date = date;
-
-            using FileStream sw1 = File.OpenRead(JsonSpecificFileName);
-            serviceData = JsonSerializer.Deserialize<ServiceData>(sw1, jsonOptions);
-            sw1.Close();
+            catch (Exception)
+            {
+                CreateMode = true;
+            }
         }
 
         public async Task OnCreateDocument()
@@ -360,7 +241,121 @@ namespace ServiceSchedule.Model
             finally
             { }
         }
-            
+
+        #endregion Public Methods
+
+        #region Internal Methods
+
+        internal static DataRow ServiceToRow(DataTable table, Service service)
+        {
+            DataRow dataRow = table.NewRow();
+            dataRow[DateColumn] = service;
+            dataRow[CommentsColumn] = service;
+            foreach (Role functie in service.Roles)
+            {
+                if (!functie.RoleDescription.Hide)
+                    dataRow[functie.RoleDescription.Role] = functie;
+            }
+            return dataRow;
+        }
+
+        internal async Task AddServiceColumn(DataTable table, string? columnName, Type type)
+        {
+            if ((dispatcher != null) && (dispatcher != Dispatcher.CurrentDispatcher) && false)
+            {
+                await dispatcher.BeginInvoke(() => table.Columns.Add(columnName, type));
+            }
+            else
+            {
+                table.Columns.Add(columnName, type);
+            }
+        }
+
+        internal async Task<DataTable> CreateTable()
+        {
+            if ((dispatcher != null) && (dispatcher != Dispatcher.CurrentDispatcher) && false)
+            {
+                return await dispatcher.InvokeAsync(() =>
+                {
+                    return new DataTable();
+                });
+            }
+            else
+            {
+                return new DataTable();
+            }
+        }
+
+        internal void DeleteDienst()
+        {
+            if (SelectedService?.Row is DataRow dataRow)
+            {
+                if (dataRow[DateColumn] is Service dienst)
+                {
+                    ServiceData?.Services.Remove(dienst);
+                    Services!.Rows.Remove(dataRow);
+                }
+            }
+        }
+
+        internal async Task FillUI()
+        {
+            DataTable table = new();
+
+            if (serviceData != null)
+            {
+                if (!table.Columns.Contains(DateColumn))
+                {
+                    table.Columns.Add(DateColumn, typeof(Service));
+                }
+                if (!table.Columns.Contains(CommentsColumn))
+                {
+                    await AddServiceColumn(table, CommentsColumn, typeof(Service));
+                }
+                var roles = serviceData.Roles as IEnumerable<RoleDescription>;
+                foreach (RoleDescription fb in roles.Reverse())
+                {
+                    if (!table.Columns.Contains(fb.Role) && !fb.Hide)
+                    {
+                        table.Columns.Add(fb.Role, fb.GetRoleType());
+                    }
+                }
+                Services = table;
+                foreach (Service service in serviceData.Services)
+                {
+                    DataRow dataRow = ServiceToRow(Services, service);
+                    if ((dispatcher != null) && (dispatcher != Dispatcher.CurrentDispatcher))
+                    {
+                        await dispatcher.BeginInvoke(() => Services.Rows.Add(dataRow));
+                    }
+                    else
+                    {
+                        table.Rows.Add(dataRow);
+                    }
+                }
+            }
+        }
+
+        internal async Task OnFromExcel()
+        {
+            await Task.Run(async () =>
+            {
+                using ExcelWrapper excelWrapper = new();
+                using Workbook? wb = excelWrapper.OpenWorkbookWrapper(ExcelFile);
+                serviceData = wb!.CreateFromExcel(Date.Year, Date.Quarter);
+
+                if (serviceData != null)
+                {
+                    Settings.Default.Quarter = Quarter;
+                    Settings.Default.Year = Year;
+                    Settings.Default.BaseFile = ExcelFile;
+                    Settings.Default.Save();
+                    await SaveToJsonAsync();
+                    await FillUI();
+                    CreateMode = false;
+                }
+            });
+        }
 
         internal async Task OnMerge()
         {
@@ -385,9 +380,28 @@ namespace ServiceSchedule.Model
             }
         }
 
-        private void SendEmail(string email, string subject, string message)
+        internal async Task OnMergeExcel()
         {
-            Debug.WriteLine($"Sending email to {email}:{subject}\n{message}");
+            await Task.Run(async () =>
+            {
+                if (serviceData == null)
+                    return;
+                using ExcelWrapper excelWrapper = new();
+                using Workbook? wb = excelWrapper.OpenWorkbookWrapper(ExcelFile);
+                ServiceData? newData = wb!.UpdateFromExcel(serviceData, Date.Year, Date.Quarter);
+
+                if (newData != null && serviceData != null)
+                {
+                    await SaveToJsonAsync();
+                    await FillUI();
+                    CreateMode = false;
+                }
+            });
+        }
+
+        internal async Task OnSave()
+        {
+            await SaveToJsonAsync();
         }
 
         internal async Task OnSend()
@@ -409,6 +423,34 @@ namespace ServiceSchedule.Model
             });
         }
 
+        internal void OnStart()
+        {
+            if (CreateMode == false)
+            {
+                CreateMode = true;
+                return;
+            }
+        }
+
+        internal async Task ReplaceSelectedService(Service service)
+        {
+            if (SelectedService != null)
+            {
+                int index = Services!.Rows.IndexOf(SelectedService.Row);
+                if (SelectedService.Row.ItemArray[0] is not Service selectedService) return;
+                int? serviceIndex = serviceData?.Services.IndexOf(selectedService);
+                if (index == -1)
+                    return;
+                if (serviceIndex == null || serviceIndex == -1)
+                    return;
+                serviceData?.Services.RemoveAt(serviceIndex.Value);
+                serviceData?.Services.Insert(serviceIndex.Value, service);
+                Services.Rows.RemoveAt(index);
+                Services.Rows.InsertAt(ServiceToRow(Services, service), index);
+                await OnSave();
+            }
+        }
+
         internal async Task SaveToJsonAsync()
         {
             using FileStream sw = File.Create(JsonGenericFileName);
@@ -419,70 +461,72 @@ namespace ServiceSchedule.Model
             sw1.Close();
         }
 
-        internal async Task OnFromExcel()
-        {
-            await Task.Run(async () =>
-            {
-                using ExcelWrapper excelWrapper = new();
-                using Workbook? wb = excelWrapper.OpenWorkbookWrapper(ExcelFile);
-                serviceData = wb!.CreateFromExcel(Date.Year, Date.Quarter);
+        #endregion Internal Methods
 
-                if (serviceData != null)
-                {
-                    Settings.Default.Quarter = Quarter;
-                    Settings.Default.Year = Year;
-                    Settings.Default.BaseFile = ExcelFile;
-                    Settings.Default.Save();
-                    await SaveToJsonAsync();
-                    await FillUI();
-                    CreateMode = false;
-                }
-            });
+        #region Private Methods
 
-        }
-        internal async Task OnMergeExcel()
-            {
-                await Task.Run(async () =>
-                {
-                    if (serviceData == null)
-                        return;
-                    using ExcelWrapper excelWrapper = new();
-                    using Workbook? wb = excelWrapper.OpenWorkbookWrapper(ExcelFile);
-                    ServiceData? newData = wb!.UpdateFromExcel(serviceData, Date.Year, Date.Quarter);
-    
-                    if (newData != null && serviceData != null)
-                    {
-                        await SaveToJsonAsync();
-                        await FillUI();
-                        CreateMode = false;
-                    }
-                });
-        }
-        internal void OnStart()
+        private void LoadFromJson()
         {
-            if (CreateMode == false)
+            using FileStream sw = File.OpenRead(JsonGenericFileName);
+            SimpleDate? date;
+            try
             {
-                CreateMode = true;
-                return;
+                date = JsonSerializer.Deserialize<SimpleDate>(sw, jsonOptions);
             }
+            finally
+            { sw.Close(); }
+            if (date != null)
+                this.Date = date;
+
+            using FileStream sw1 = File.OpenRead(JsonSpecificFileName);
+            serviceData = JsonSerializer.Deserialize<ServiceData>(sw1, jsonOptions);
+            sw1.Close();
         }
 
-        internal void DeleteDienst()
+        private void SendEmail(string email, string subject, string message)
         {
-            if (SelectedService?.Row is DataRow dataRow)
+            Debug.WriteLine($"Sending email to {email}:{subject}\n{message}");
+        }
+
+        #endregion Private Methods
+
+        #region Private Classes
+
+        private class SimpleDate
+        {
+
+            #region Private Fields
+
+            private uint quarter;
+            private uint year;
+
+            #endregion Private Fields
+
+            #region Public Properties
+
+            public uint Quarter
             {
-                if (dataRow[DateColumn] is Service dienst)
+                get => quarter;
+                set
                 {
-                    ServiceData?.Services.Remove(dienst);
-                    Services!.Rows.Remove(dataRow);
+                    quarter = value;
                 }
             }
+
+            public uint Year
+            {
+                get => year;
+                set
+                {
+                    year = value;
+                }
+            }
+
+            #endregion Public Properties
+
         }
 
-        internal async Task OnSave()
-        {
-            await SaveToJsonAsync();
-        }
+        #endregion Private Classes
+
     }
 }
-

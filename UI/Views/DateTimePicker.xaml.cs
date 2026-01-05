@@ -19,15 +19,38 @@ namespace ServiceSchedule.UI.Views
 
     public partial class DateTimePicker : UserControl
     {
+        #region Public Fields
+
+        public static readonly DependencyProperty MinutenProperty = DependencyProperty.Register("Minuten",
+            typeof(int), typeof(DateTimePicker), new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, MinutenChanged));
+
+        public static readonly DependencyProperty SelectedDateProperty = DependencyProperty.Register("SelectedDate",
+            typeof(DateTime), typeof(DateTimePicker), new FrameworkPropertyMetadata(DateTime.Now, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, SelectedDateChanged));
+
+        public static readonly DependencyProperty SelectedDateTimeProperty = DependencyProperty.Register("SelectedDateTime",
+            typeof(DateTime), typeof(DateTimePicker), new FrameworkPropertyMetadata(DateTime.Now, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, SelectedDateTimeChanged));
+
+        public static readonly DependencyProperty UrenProperty = DependencyProperty.Register("Uren",
+            typeof(int), typeof(DateTimePicker), new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, UrenChanged));
+
+        #endregion Public Fields
+
+        #region Private Fields
+
         private const string DateTimeFormat = "dd.MM.yyyy HH:mm";
 
-        #region "Properties"
+        #endregion Private Fields
 
-        public DateTime SelectedDate
+        #region Public Constructors
+
+        public DateTimePicker()
         {
-            get => (DateTime)GetValue(SelectedDateProperty);
-            set => SetValue(SelectedDateProperty, value);
+            InitializeComponent();
         }
+
+        #endregion Public Constructors
+
+        #region Public Properties
 
         public int Minuten
         {
@@ -35,12 +58,11 @@ namespace ServiceSchedule.UI.Views
             set => SetValue(MinutenProperty, value);
         }
 
-        public int Uren
+        public DateTime SelectedDate
         {
-            get => (int)GetValue(UrenProperty);
-            set => SetValue(UrenProperty, value);
+            get => (DateTime)GetValue(SelectedDateProperty);
+            set => SetValue(SelectedDateProperty, value);
         }
-
         public DateTime SelectedDateTime
         {
             get => (DateTime)GetValue(SelectedDateTimeProperty);
@@ -57,30 +79,28 @@ namespace ServiceSchedule.UI.Views
             }
         }
 
-        #endregion "Properties"
-
-        #region "DependencyProperties"
-
-        public static readonly DependencyProperty SelectedDateProperty = DependencyProperty.Register("SelectedDate",
-            typeof(DateTime), typeof(DateTimePicker), new FrameworkPropertyMetadata(DateTime.Now, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, SelectedDateChanged));
-
-        public static readonly DependencyProperty MinutenProperty = DependencyProperty.Register("Minuten",
-            typeof(int), typeof(DateTimePicker), new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, MinutenChanged));
-
-        public static readonly DependencyProperty UrenProperty = DependencyProperty.Register("Uren",
-            typeof(int), typeof(DateTimePicker), new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, UrenChanged));
-
-        public static readonly DependencyProperty SelectedDateTimeProperty = DependencyProperty.Register("SelectedDateTime",
-            typeof(DateTime), typeof(DateTimePicker), new FrameworkPropertyMetadata(DateTime.Now, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, SelectedDateTimeChanged));
-
-        #endregion "DependencyProperties"
-
-        public DateTimePicker()
+        public int Uren
         {
-            InitializeComponent();
+            get => (int)GetValue(UrenProperty);
+            set => SetValue(UrenProperty, value);
         }
 
-        #region "EventHandlers"
+        #endregion Public Properties
+
+        #region Private Methods
+
+        private static void MinutenChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is DateTimePicker picker)
+            {
+                if (e.NewValue is int min)
+                {
+                    picker.Minuten = min;
+                    var ts = new TimeSpan(picker.Uren, min, 0);
+                    picker.SelectedDateTime = picker.SelectedDate + ts;
+                }
+            }
+        }
 
         private static void SelectedDateChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
@@ -106,20 +126,6 @@ namespace ServiceSchedule.UI.Views
                 }
             }
         }
-
-        private static void MinutenChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-        {
-            if (d is DateTimePicker picker)
-            {
-                if (e.NewValue is int min)
-                {
-                    picker.Minuten = min;
-                    var ts = new TimeSpan(picker.Uren, min, 0);
-                    picker.SelectedDateTime = picker.SelectedDate + ts;
-                }
-            }
-        }
-
         private static void UrenChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             if (d is DateTimePicker picker)
@@ -141,6 +147,7 @@ namespace ServiceSchedule.UI.Views
             }
         }
 
-        #endregion "EventHandlers"
+        #endregion Private Methods
+
     }
 }

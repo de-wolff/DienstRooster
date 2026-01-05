@@ -3,8 +3,6 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:helpers="clr-namespace:ServiceSchedule.Helpers"
-        xmlns:model="clr-namespace:ServiceSchedule.Model"
         xmlns:views="clr-namespace:ServiceSchedule.UI.Views"
         mc:Ignorable="d"
         Title="ServiceEditor" Height="600" Width="800">

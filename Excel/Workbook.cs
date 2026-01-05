@@ -14,23 +14,14 @@ namespace ServiceSchedule.Excel
     /// resources.</remarks>
     internal class Workbook : IDisposable
     {
+        #region Private Fields
+
         private readonly InteropExcel.Workbook mWorkbook;
         private readonly bool mWorkbookOpened = false;
 
-        public string Name
-        {
-            get
-            {
-                return mWorkbook.Name;
-            }
-        }
-        public string FullName
-        {
-            get
-            {
-                return mWorkbook.FullName;
-            }
-        }
+        #endregion Private Fields
+
+        #region Public Constructors
 
         public Workbook(Application app, string filename, bool Create = false)
         {
@@ -49,6 +40,44 @@ namespace ServiceSchedule.Excel
             {
                 mWorkbook = app.Workbooks.Open(filename);
                 mWorkbookOpened = true;
+            }
+        }
+
+        #endregion Public Constructors
+
+        #region Public Properties
+
+        public string FullName
+        {
+            get
+            {
+                return mWorkbook.FullName;
+            }
+        }
+
+        public string Name
+        {
+            get
+            {
+                return mWorkbook.Name;
+            }
+        }
+
+        #endregion Public Properties
+
+        #region Public Methods
+
+        public Worksheet? CreateWorkSheet(string sheet)
+        {
+            try
+            {
+                if (mWorkbook.Worksheets.Add() is not InteropExcel.Worksheet worksheet) return null;
+                worksheet.Name = sheet;
+                return new Worksheet(worksheet);
+            }
+            catch (Exception)
+            {
+                return null;
             }
         }
 
@@ -74,18 +103,13 @@ namespace ServiceSchedule.Excel
             }
         }
 
-        public Worksheet? CreateWorkSheet(string sheet)
+        #endregion Public Methods
+
+        #region Internal Methods
+
+        internal void Close()
         {
-            try
-            {
-                if (mWorkbook.Worksheets.Add() is not InteropExcel.Worksheet worksheet) return null;
-                worksheet.Name = sheet;
-                return new Worksheet(worksheet);
-            }
-            catch (Exception)
-            {
-                return null;
-            }
+            mWorkbook.Close(false);
         }
 
         internal void ExpotToPdf(string filename)
@@ -97,9 +121,7 @@ namespace ServiceSchedule.Excel
         {
             mWorkbook.Close(true);
         }
-        internal void Close()
-        {
-            mWorkbook.Close(false);
-        }
+
+        #endregion Internal Methods
     }
 }

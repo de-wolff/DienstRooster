@@ -13,29 +13,39 @@ namespace ServiceSchedule.Model
     /// scenarios. </para> </remarks>
     internal class RoleName : Role, INotifyPropertyChanged
     {
-        private string? _name;
+        #region Private Fields
+
         private bool _modified;
+        private string? _name;
+
+        #endregion Private Fields
+
+        #region Public Constructors
+
+        public RoleName()
+        {
+            Service = Service.Default;
+            RoleDescription = RoleDescription.Default;
+        }
+
+        #endregion Public Constructors
+
+        #region Public Events
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        public string? Name
-        {
-            get => _name;
-            set
-            {
-                _name = value;
-                Modified = true;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Name)));
-            }
-        }
+        #endregion Public Events
+
+        #region Public Properties
 
         [JsonIgnore]
         public override List<Person> AllPersons { get; set; } = [];
 
         [JsonIgnore]
-        public override bool IsFilled => !string.IsNullOrEmpty(Name);
+        public override IEnumerable<Person> AvailablePersons => AllPersons;
 
-        public override RoleDescription RoleDescription { get; set; }
+        [JsonIgnore]
+        public override bool IsFilled => !string.IsNullOrEmpty(Name);
 
         public override bool Modified
         {
@@ -47,27 +57,35 @@ namespace ServiceSchedule.Model
             }
         }
 
+        public string? Name
+        {
+            get => _name;
+            set
+            {
+                _name = value;
+                Modified = true;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Name)));
+            }
+        }
+        public override RoleDescription RoleDescription { get; set; }
         public override Service Service { get; set; }
-        [JsonIgnore]
-        public override IEnumerable<Person> AvailablePersons => AllPersons;
 
+        #endregion Public Properties
+
+        #region Public Methods
 
         public override IEnumerable<Person> GetPersons()
         { return Person.EmptyPersonenList; }
-
-        public RoleName()
+        public override void RaisePropertyChanged(string propertyName)
         {
-            Service = Service.Default;
-            RoleDescription = RoleDescription.Default;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
         public override string ToString()
         {
             return Name ?? "<onbekend>";
         }
-        public override void RaisePropertyChanged(string propertyName)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-        }
+
+        #endregion Public Methods
     }
 }

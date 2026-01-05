@@ -6,7 +6,13 @@ namespace ServiceSchedule.Helpers
 {
     internal class DataGridBoundColumn : DataGridTemplateColumn
     {
+        #region Public Properties
+
         public BindingBase? Binding { get; set; }
+
+        #endregion Public Properties
+
+        #region Protected Methods
 
         protected override FrameworkElement GenerateEditingElement(DataGridCell cell, object dataItem)
         {
@@ -23,5 +29,7 @@ namespace ServiceSchedule.Helpers
                 element.SetBinding(ContentPresenter.ContentProperty, Binding);
             return element!;
         }
+
+        #endregion Protected Methods
     }
 }

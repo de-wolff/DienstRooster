@@ -1,19 +1,39 @@
-﻿using Microsoft.Office.Interop.Outlook;
-using ServiceSchedule.Excel;
+﻿using ServiceSchedule.Excel;
 using ServiceSchedule.Model;
-using System;
-using System.Data;
-using System.IO;
 
 namespace ServiceSchedule.ImExport
 {
     internal static class ExcelWriter
     {
-        internal static readonly string ServiceColumn = Settings.Default.DateColumn;
+        #region Internal Fields
+
         internal static readonly string CommentsColumn = Settings.Default.CommentsColumn;
-        internal static readonly string NameColumn = Settings.Default.NameColumn;
         internal static readonly string EmailColumn = Settings.Default.EmailColumn;
+        internal static readonly string NameColumn = Settings.Default.NameColumn;
         internal static readonly string PhoneColumn = Settings.Default.PhoneColumn;
+        internal static readonly string ServiceColumn = Settings.Default.DateColumn;
+
+        #endregion Internal Fields
+
+        #region Internal Methods
+
+        internal static void CreatePdf(this Workbook workbook, string filename)
+        {
+            workbook.ExpotToPdf(filename);
+        }
+
+        internal static bool HasPersonalData(this Person thisPerson, ServiceData serviceData)
+        {
+            foreach (var roleDescription in serviceData.Roles.Reverse<RoleDescription>())
+            {
+                if (roleDescription.Hide)
+                    continue;
+                if (roleDescription.Persons.Any(p => p.Person == thisPerson))
+                    return true;
+            }
+            return false;
+        }
+
         internal static void WriteToExcel(this Workbook workbook, ServiceData serviceData, string baseName, string sheetName)
         {
             using Worksheet? ws = workbook.CreateWorkSheet(sheetName);
@@ -53,6 +73,7 @@ namespace ServiceSchedule.ImExport
             ws.SetLines();
             ws.SetPrintArea(baseName, DateTime.Now.ToString(), true);
         }
+
         internal static void WriteToExcel(this Workbook workbook, ServiceData serviceData, Person thisperson, string baseName, string sheetName)
         {
             using Worksheet? ws = workbook.CreateWorkSheet(sheetName);
@@ -148,26 +169,12 @@ namespace ServiceSchedule.ImExport
             {
                 ws.Merge(maxServiceRowIndex, rowindex - maxServiceRowIndex, 1, nameIndex - 2);
                 ws.Merge(2, rowindex - 2, nameIndex - 1, 1);
-
             }
             ws.AutoFit();
             ws.SetLines();
             ws.SetPrintArea(baseName, DateTime.Now.ToString(), true);
         }
-        internal static bool HasPersonalData(this Person thisPerson, ServiceData serviceData)
-        {
-            foreach (var roleDescription in serviceData.Roles.Reverse<RoleDescription>())
-            {
-                if (roleDescription.Hide)
-                    continue;
-                if (roleDescription.Persons.Any(p => p.Person == thisPerson))
-                    return true; 
-            }
-            return false;
-        }
-        internal static void CreatePdf(this Workbook workbook, string filename)
-        {
-            workbook.ExpotToPdf(filename);
-        }
+
+        #endregion Internal Methods
     }
 }

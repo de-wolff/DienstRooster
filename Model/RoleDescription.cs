@@ -1,5 +1,4 @@
-﻿using System.CodeDom;
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Text.Json.Serialization;
 
 namespace ServiceSchedule.Model
@@ -16,38 +15,18 @@ namespace ServiceSchedule.Model
     /// </para></remarks>
     public class RoleDescription
     {
+        #region Public Constructors
+
+        public RoleDescription()
+        {
+            Role = "Default";
+        }
+
+        #endregion Public Constructors
+
+        #region Public Properties
+
         public static RoleDescription Default { get; } = new RoleDescription() { Role = "Default" };
-        // Name of the role.
-        public string Role { get; init; }
-
-        // Contact email for this role.
-        public string? Email { get; set; }
-
-        // Indicates whether this role is mandatory for the service.
-        public bool Necessary { get; set; } = false;
-
-        // Indicates whether this role should be hidden in the user interface.
-        public bool Hide { get; set; } = false;
-
-        // Number of persons required for this role.
-        public int Number { get; set; } = 1;
-
-        // Type of the role, defaulting to "Person".
-        public string Type { get; set; } = "Person";
-
-        // Specifies a sheet name with prefilled values if applicable.
-        public string? Sheet { get; set; }
-
-        // Condition under which this role should be assigned. typical a role name of a binary role
-        public string? OnlyIf { get; set; }
-
-        // List of roles that can not be assigned together with this role.
-        public List<RoleDescription> Exclude { get; set; } = [];
-        // List of roles that should be merged to create this role.
-        public List<RoleDescription> Merge { get; set; } = [];
-
-        // List of persons capable for this role description.
-        public List<PersonDescription> Persons { get; set; } = [];
 
         // perons added in last merge
         [JsonIgnore]
@@ -55,58 +34,42 @@ namespace ServiceSchedule.Model
 
         public string? Comment { get; set; }
 
-        public RoleDescription()
-        { 
-            Role = "Default";
-        }
+        // Contact email for this role.
+        public string? Email { get; set; }
 
-        internal void Assign(RoleDescription rd, List<Person> persons, List<RoleDescription> roleDescriptions)
-        {
-            this.Email = rd.Email;
-            this.Necessary = rd.Necessary;
-            this.OnlyIf = rd.OnlyIf;
-            this.Type = rd.Type;
-            this.Sheet = rd.Sheet;
-            this.Comment = rd.Comment;
-            this.Hide = rd.Hide;
-            this.Number = rd.Number;
-            List<PersonDescription> oldPersons = [.. this.Persons];
-            this.Persons.Clear();
-            foreach (var pd in rd.Persons)
-            {
-                var person = persons.Where(p => p.Abbreviation == pd.Person.Abbreviation).FirstOrDefault();
-                if (person != null)
-                {
-                    var oldPerson = oldPersons.Where(op => op.Person.Abbreviation == person.Abbreviation).FirstOrDefault();
-                    var newpd = new PersonDescription()
-                    {
-                        Person = person,
-                        Number = oldPerson?.Number??pd.Number,
-                        Spare = pd.Spare,
-                        Sunday = pd.Sunday,
-                        Busy = pd.Busy,
-                        NoCount = pd.NoCount,
-                    };
-                    Persons.Add(newpd);
-                    if (!PersonDescription.Contains(oldPersons, person.Abbreviation))
-                        AddedPersons.Add(newpd);
-                }
-            }
-            this.Exclude.Clear();
-            foreach (var ex in rd.Exclude)
-            {
-                var roleDesc = roleDescriptions.Where(r => r.Role == ex.Role).FirstOrDefault();
-                if (roleDesc != null)
-                {
-                    this.Exclude.Add(roleDesc);
-                }
-                else
-                {
-                    this.Exclude.Add(ex);
-                }
-            }
+        // List of roles that can not be assigned together with this role.
+        public List<RoleDescription> Exclude { get; set; } = [];
 
-        }
+        // Indicates whether this role should be hidden in the user interface.
+        public bool Hide { get; set; } = false;
+
+        // List of roles that should be merged to create this role.
+        public List<RoleDescription> Merge { get; set; } = [];
+
+        // Indicates whether this role is mandatory for the service.
+        public bool Necessary { get; set; } = false;
+
+        // Number of persons required for this role.
+        public int Number { get; set; } = 1;
+
+        // Condition under which this role should be assigned. typical a role name of a binary role
+        public string? OnlyIf { get; set; }
+
+        // List of persons capable for this role description.
+        public List<PersonDescription> Persons { get; set; } = [];
+
+        // Name of the role.
+        public string Role { get; init; }
+        // Specifies a sheet name with prefilled values if applicable.
+        public string? Sheet { get; set; }
+
+        // Type of the role, defaulting to "Person".
+        public string Type { get; set; } = "Person";
+
+        #endregion Public Properties
+
+        #region Public Methods
+
         /// <summary>
         /// Attempts to fill the specified service role with one or more persons based on the current role and
         /// assignment criteria.
@@ -169,6 +132,75 @@ namespace ServiceSchedule.Model
             }
         }
 
+        public Type GetRoleType()
+        {
+            return this.Type.ToLower() switch
+            {
+                "name" => typeof(RoleName),
+                "person" => typeof(RolePerson),
+                "persons" => typeof(RolePersons),
+                "couple" => typeof(RolePersonsWithCouple),
+                "binary" => typeof(RoleBinary),
+                "merged" => typeof(RoleMerged),
+                _ => typeof(RolePerson),
+            };
+        }
+
+        public override string ToString()
+        {
+            return Role;
+        }
+
+        #endregion Public Methods
+
+        #region Internal Methods
+
+        internal void Assign(RoleDescription rd, List<Person> persons, List<RoleDescription> roleDescriptions)
+        {
+            this.Email = rd.Email;
+            this.Necessary = rd.Necessary;
+            this.OnlyIf = rd.OnlyIf;
+            this.Type = rd.Type;
+            this.Sheet = rd.Sheet;
+            this.Comment = rd.Comment;
+            this.Hide = rd.Hide;
+            this.Number = rd.Number;
+            List<PersonDescription> oldPersons = [.. this.Persons];
+            this.Persons.Clear();
+            foreach (var pd in rd.Persons)
+            {
+                var person = persons.Where(p => p.Abbreviation == pd.Person.Abbreviation).FirstOrDefault();
+                if (person != null)
+                {
+                    var oldPerson = oldPersons.Where(op => op.Person.Abbreviation == person.Abbreviation).FirstOrDefault();
+                    var newpd = new PersonDescription()
+                    {
+                        Person = person,
+                        Number = oldPerson?.Number ?? pd.Number,
+                        Spare = pd.Spare,
+                        Sunday = pd.Sunday,
+                        Busy = pd.Busy,
+                        NoCount = pd.NoCount,
+                    };
+                    Persons.Add(newpd);
+                    if (!PersonDescription.Contains(oldPersons, person.Abbreviation))
+                        AddedPersons.Add(newpd);
+                }
+            }
+            this.Exclude.Clear();
+            foreach (var ex in rd.Exclude)
+            {
+                var roleDesc = roleDescriptions.Where(r => r.Role == ex.Role).FirstOrDefault();
+                if (roleDesc != null)
+                {
+                    this.Exclude.Add(roleDesc);
+                }
+                else
+                {
+                    this.Exclude.Add(ex);
+                }
+            }
+        }
         /// <summary>
         /// Retrieves the <see cref="PersonDescription"/> associated with the specified <paramref name="person"/>.
         /// </summary>
@@ -179,6 +211,67 @@ namespace ServiceSchedule.Model
         {
             return Persons.Where(p => p.Person == person).FirstOrDefault();
         }
+
+        internal void UpdatePersons(List<Person> persons)
+        {
+            List<PersonDescription> oldPersons = [.. this.Persons];
+            Persons.Clear();
+            foreach (var pd in oldPersons)
+            {
+                var person = persons.Where(p => p.Abbreviation == pd.Person.Abbreviation).FirstOrDefault();
+                if (person != null)
+                {
+                    var newpd = new PersonDescription()
+                    {
+                        Person = person,
+                        Number = pd.Number,
+                        Spare = pd.Spare,
+                        Sunday = pd.Sunday,
+                        Busy = pd.Busy,
+                        NoCount = pd.NoCount
+                    };
+                    Persons.Add(newpd);
+                }
+            }
+        }
+
+        internal void UpdateRoles(List<RoleDescription> roles)
+        {
+            List<RoleDescription> oldExcludes = [.. this.Exclude];
+            Exclude.Clear();
+            foreach (var ex in oldExcludes)
+            {
+                var roleDesc = roles.Where(r => r.Role == ex.Role).FirstOrDefault();
+                if (roleDesc != null)
+                {
+                    this.Exclude.Add(roleDesc);
+                }
+                else
+                {
+                    this.Exclude.Add(ex);
+                    Debug.WriteLine($"{ex.Role} added to Exclude");
+                }
+            }
+            List<RoleDescription> oldMerges = [.. this.Merge];
+            Merge.Clear();
+            foreach (var mg in oldMerges)
+            {
+                var roleDesc = roles.Where(r => r.Role == mg.Role).FirstOrDefault();
+                if (roleDesc != null)
+                {
+                    this.Merge.Add(roleDesc);
+                }
+                else
+                {
+                    this.Merge.Add(mg);
+                    Debug.WriteLine($"{mg.Role} added to Merge");
+                }
+            }
+        }
+
+        #endregion Internal Methods
+
+        #region Private Methods
 
         private bool IsPreferred(Service service, Person person, Role role)
         {
@@ -391,79 +484,6 @@ namespace ServiceSchedule.Model
             return null;
         }
 
-        public Type GetRoleType()
-        {
-            return this.Type.ToLower() switch
-            {
-                "name" => typeof(RoleName),
-                "person" => typeof(RolePerson),
-                "persons" => typeof(RolePersons),
-                "couple" => typeof(RolePersonsWithCouple),
-                "binary" => typeof(RoleBinary),
-                "merged" => typeof(RoleMerged),
-                _ => typeof(RolePerson),
-            };
-        }
-        public override string ToString()
-        {
-            return Role;
-        }
-
-        internal void UpdatePersons(List<Person> persons)
-        {
-            List<PersonDescription> oldPersons = [.. this.Persons];
-            Persons.Clear();
-            foreach (var pd in oldPersons)
-            {
-                var person = persons.Where(p => p.Abbreviation == pd.Person.Abbreviation).FirstOrDefault();
-                if (person != null)
-                {
-                    var newpd = new PersonDescription()
-                    {
-                        Person = person,
-                        Number = pd.Number,
-                        Spare = pd.Spare,
-                        Sunday = pd.Sunday,
-                        Busy = pd.Busy,
-                        NoCount = pd.NoCount
-                    };
-                    Persons.Add(newpd);
-                }
-            }
-        }
-
-        internal void UpdateRoles(List<RoleDescription> roles)
-        {
-            List<RoleDescription> oldExcludes = [.. this.Exclude];
-            Exclude.Clear();
-            foreach (var ex in oldExcludes)
-            {
-                var roleDesc = roles.Where(r => r.Role == ex.Role).FirstOrDefault();
-                if (roleDesc != null)
-                {
-                    this.Exclude.Add(roleDesc);
-                }
-                else
-                {
-                    this.Exclude.Add(ex);
-                    Debug.WriteLine($"{ex.Role} added to Exclude");
-                }
-            }
-            List<RoleDescription> oldMerges = [.. this.Merge];
-            Merge.Clear();
-            foreach (var mg in oldMerges)
-            {
-                var roleDesc = roles.Where(r => r.Role == mg.Role).FirstOrDefault();
-                if (roleDesc != null)
-                {
-                    this.Merge.Add(roleDesc);
-                }
-                else
-                {
-                    this.Merge.Add(mg);
-                    Debug.WriteLine($"{mg.Role} added to Merge");
-                }
-            }
-        }
+        #endregion Private Methods
     }
 }

@@ -1,17 +1,14 @@
 ﻿using ServiceSchedule.Excel;
 using ServiceSchedule.Model;
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ServiceSchedule.ImExport
 {
     internal static class PdfCreator
     {
+        #region Internal Methods
+
         internal static string? CreatePdf(ServiceData? serviceData, string baseName)
         {
             string baseFile = baseName;
@@ -39,9 +36,9 @@ namespace ServiceSchedule.ImExport
             finally
             {
             }
-
         }
-        internal static string? CreatePersonalPdf(this Person person , ServiceData serviceData, string baseName)
+
+        internal static string? CreatePersonalPdf(this Person person, ServiceData serviceData, string baseName)
         {
             string personalFilename = string.Empty;
             try
@@ -74,7 +71,8 @@ namespace ServiceSchedule.ImExport
                     Debug.WriteLine($"Error deleting file {personalFilename}: {ex.Message}");
                 }
             }
-
         }
+
+        #endregion Internal Methods
     }
 }

@@ -9,8 +9,14 @@ namespace ServiceSchedule.UI.Views
     /// </summary>
     public partial class MainWindow
     {
+        #region Private Fields
+
         private static readonly string CommentsColumn = Settings.Default.CommentsColumn;
         private static readonly string DateColumn = Settings.Default.DateColumn;
+
+        #endregion Private Fields
+
+        #region Public Constructors
 
         public MainWindow()
         {
@@ -18,6 +24,10 @@ namespace ServiceSchedule.UI.Views
             InitializeComponent();
             this.DataContext = main;
         }
+
+        #endregion Public Constructors
+
+        #region Public Methods
 
         public override void BeginInit()
         {
@@ -28,27 +38,13 @@ namespace ServiceSchedule.UI.Views
             }
         }
 
-        private void FileSelect_Click(object sender, RoutedEventArgs e)
+        #endregion Public Methods
+
+        #region Private Methods
+
+        private void Add_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new Microsoft.Win32.OpenFileDialog
-            {
-                FileName = "Excel", // Default file name
-                DefaultExt = ".xlsx", // Default file extension
-                Filter = "Excel documents (.xlsx)|*.xlsx|Excel documents with macros(*.xlsm)|*.xlsm" // Filter files by extension
-            };
-
-            // Show open file dialog box
-            bool? result = dialog.ShowDialog();
-
-            // Process open file dialog box results
-            if (result == true)
-            {
-                // Open document
-                if (DataContext is ServiceMain main)
-                {
-                    main.ExcelFile = dialog.FileName;
-                }
-            }
+            // TODO: Implement logic to add a new item to your Diensten collection
         }
 
         private void DataGrid_AutoGeneratingColumn(object sender, System.Windows.Controls.DataGridAutoGeneratingColumnEventArgs e)
@@ -78,9 +74,13 @@ namespace ServiceSchedule.UI.Views
             e.Column = dtc;
         }
 
-        private void Add_Click(object sender, RoutedEventArgs e)
+        private void Defaults_Click(object sender, RoutedEventArgs e)
         {
-            // TODO: Implement logic to add a new item to your Diensten collection
+            var win = new UI.Views.SettingsEditor() { Owner = this };
+            if (win.ShowDialog() == true)
+            {
+                // settings object updated in-place
+            }
         }
 
         private void Delete_Click(object sender, RoutedEventArgs e)
@@ -91,6 +91,28 @@ namespace ServiceSchedule.UI.Views
             }
         }
 
+        private void FileSelect_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog
+            {
+                FileName = "Excel", // Default file name
+                DefaultExt = ".xlsx", // Default file extension
+                Filter = "Excel documents (.xlsx)|*.xlsx|Excel documents with macros(*.xlsm)|*.xlsm" // Filter files by extension
+            };
+
+            // Show open file dialog box
+            bool? result = dialog.ShowDialog();
+
+            // Process open file dialog box results
+            if (result == true)
+            {
+                // Open document
+                if (DataContext is ServiceMain main)
+                {
+                    main.ExcelFile = dialog.FileName;
+                }
+            }
+        }
         private async void Modify_Click(object sender, RoutedEventArgs e)
         {
             var window = new ServiceEditor
@@ -115,13 +137,6 @@ namespace ServiceSchedule.UI.Views
             }
         }
 
-        private void Defaults_Click(object sender, RoutedEventArgs e)
-        {
-            var win = new UI.Views.SettingsEditor() { Owner = this };
-            if (win.ShowDialog() == true)
-            {
-                // settings object updated in-place
-            }
-        }
+        #endregion Private Methods
     }
 }

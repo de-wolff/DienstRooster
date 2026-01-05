@@ -19,19 +19,35 @@ namespace ServiceSchedule.Model
     /// </para></remarks>
     internal class RolePersonsWithCouple : Role, INotifyPropertyChanged
     {
-        private List<Container<Person>>? container;
+        #region Private Fields
+
         private bool _modified;
+        private List<Container<Person>>? container;
+
+        #endregion Private Fields
+
+        #region Public Constructors
+
+        public RolePersonsWithCouple()
+        {
+            Service = Service.Default;
+            RoleDescription = RoleDescription.Default;
+        }
+
+        #endregion Public Constructors
+
+        #region Public Events
 
         public event PropertyChangedEventHandler? PropertyChanged;
-        [JsonPropertyName("CouplePersons")]
-        public List<Person> Persons { get; set; } = [];
+
+        #endregion Public Events
+
+        #region Public Properties
+
+        public override List<Person> AllPersons { get; set; } = [];
 
         [JsonIgnore]
-        public override bool IsFilled => Persons.Count >= RoleDescription.Number;
-
-
-        public override RoleDescription RoleDescription { get; set; }
-        public override List<Person> AllPersons { get; set; } = [];
+        public override IEnumerable<Person> AvailablePersons => AllPersons.Where(p => !GetExcluded().Contains(p));
 
         [JsonIgnore]
         public List<Container<Person>>? Container
@@ -52,20 +68,8 @@ namespace ServiceSchedule.Model
             }
         }
 
-        private void ExcludeChanged()
-        {
-            if (Service != null)
-            {
-
-                foreach (var role in Service.Roles)
-                {
-                    if (RoleDescription.Exclude.Contains(role.RoleDescription))
-                    {
-                        role.RaisePropertyChanged(nameof(AvailablePersons));
-                    }
-                }
-            }
-        }
+        [JsonIgnore]
+        public override bool IsFilled => Persons.Count >= RoleDescription.Number;
 
         public override bool Modified
         {
@@ -77,10 +81,14 @@ namespace ServiceSchedule.Model
             }
         }
 
+        [JsonPropertyName("CouplePersons")]
+        public List<Person> Persons { get; set; } = [];
+        public override RoleDescription RoleDescription { get; set; }
         public override Service Service { get; set; }
 
-        [JsonIgnore]
-        public override IEnumerable<Person> AvailablePersons => AllPersons.Where(p => !GetExcluded().Contains(p));
+        #endregion Public Properties
+
+        #region Public Methods
 
         public List<Person> GetExcluded()
         {
@@ -100,16 +108,25 @@ namespace ServiceSchedule.Model
             return excluded;
         }
 
-        public RolePersonsWithCouple()
+        public override IEnumerable<Person> GetPersons()
         {
-            Service = Service.Default;
-            RoleDescription = RoleDescription.Default;
+            foreach (var p in Persons)
+            { yield return p; }
+        }
+
+        public override void RaisePropertyChanged(string propertyName)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
         public override string ToString()
         {
             return Persons.Count != 0 ? string.Join("\n", Persons) : "<onbekend>";
         }
+
+        #endregion Public Methods
+
+        #region Internal Methods
 
         internal void CalculatePersons(IEnumerable<Person> persons)
         {
@@ -147,15 +164,24 @@ namespace ServiceSchedule.Model
             }
         }
 
-        public override IEnumerable<Person> GetPersons()
+        #endregion Internal Methods
+
+        #region Private Methods
+
+        private void ExcludeChanged()
         {
-            foreach (var p in Persons)
-            { yield return p; }
+            if (Service != null)
+            {
+                foreach (var role in Service.Roles)
+                {
+                    if (RoleDescription.Exclude.Contains(role.RoleDescription))
+                    {
+                        role.RaisePropertyChanged(nameof(AvailablePersons));
+                    }
+                }
+            }
         }
 
-        public override void RaisePropertyChanged(string propertyName)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-        }
+        #endregion Private Methods
     }
 }

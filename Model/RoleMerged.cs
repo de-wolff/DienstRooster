@@ -1,55 +1,39 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Linq;
+﻿using System.ComponentModel;
 using System.Text;
 using System.Text.Json.Serialization;
-using System.Threading.Tasks;
 
 namespace ServiceSchedule.Model
 {
     internal class RoleMerged : Role, INotifyPropertyChanged
     {
+        #region Private Fields
+
+        private static readonly string[] superscript = ["¹", "²", "³", "", "*"];
         private List<Role>? _roles;
-        public List<Role>? Roles {
-            get
-            {
-                _roles = [.. GetRoles()];
-                return _roles;
-            }
-        }
-        IEnumerable<Role> GetRoles()
+
+        #endregion Private Fields
+
+        #region Public Constructors
+
+        public RoleMerged()
         {
-            foreach (var rd in RoleDescription.Merge)
-            {
-                var role = Service.Roles.FirstOrDefault(r => r.RoleDescription == rd);
-                if (role != null)
-                {
-                    if (role is INotifyPropertyChanged inpc)
-                    {
-                        inpc.PropertyChanged += (s, e) =>
-                        {
-                            if (e.PropertyName == nameof(Modified) || e.PropertyName == nameof(IsFilled))
-                            {
-                                RaisePropertyChanged(e.PropertyName!);
-                            }
-                        };
-                    }
-                    yield return role;
-                }
-            }
+            Service = Service.Default;
+            RoleDescription = RoleDescription.Default;
         }
 
-        public override bool Modified
-        {
-            get
-            {
-                return Roles?.Any(r => r.Modified)??false;
-            }
-            set
-            {
-            }
-        }
+        #endregion Public Constructors
+
+        #region Public Events
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        #endregion Public Events
+
+        #region Public Properties
+
+        public override List<Person> AllPersons { get; set; } = [];
+
+        public override IEnumerable<Person> AvailablePersons => AllPersons;
 
         [JsonIgnore]
         public override bool IsFilled
@@ -57,17 +41,36 @@ namespace ServiceSchedule.Model
             get
             {
                 return Roles?.All(r => r.IsFilled) ?? false;
-            }        
+            }
         }
 
-        public override Service Service { get; set; }
-        public override List<Person> AllPersons { get; set; } = [];
-
-        public override IEnumerable<Person> AvailablePersons => AllPersons;
+        public override bool Modified
+        {
+            get
+            {
+                return Roles?.Any(r => r.Modified) ?? false;
+            }
+            set
+            {
+            }
+        }
 
         public override RoleDescription RoleDescription { get; set; }
 
-        public event PropertyChangedEventHandler? PropertyChanged;
+        public List<Role>? Roles
+        {
+            get
+            {
+                _roles = [.. GetRoles()];
+                return _roles;
+            }
+        }
+
+        public override Service Service { get; set; }
+
+        #endregion Public Properties
+
+        #region Public Methods
 
         public override IEnumerable<Person> GetPersons()
         {
@@ -86,12 +89,11 @@ namespace ServiceSchedule.Model
                 }
             }
         }
-        public RoleMerged()
+
+        public override void RaisePropertyChanged(string propertyName)
         {
-            Service = Service.Default;
-            RoleDescription = RoleDescription.Default;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
-        private readonly static string[] superscript = ["¹", "²", "³", "", "*"];
 
         public override string ToString()
         {
@@ -117,9 +119,32 @@ namespace ServiceSchedule.Model
             return sb.ToString();
         }
 
-        public override void RaisePropertyChanged(string propertyName)
+        #endregion Public Methods
+
+        #region Private Methods
+
+        private IEnumerable<Role> GetRoles()
         {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            foreach (var rd in RoleDescription.Merge)
+            {
+                var role = Service.Roles.FirstOrDefault(r => r.RoleDescription == rd);
+                if (role != null)
+                {
+                    if (role is INotifyPropertyChanged inpc)
+                    {
+                        inpc.PropertyChanged += (s, e) =>
+                        {
+                            if (e.PropertyName == nameof(Modified) || e.PropertyName == nameof(IsFilled))
+                            {
+                                RaisePropertyChanged(e.PropertyName!);
+                            }
+                        };
+                    }
+                    yield return role;
+                }
+            }
         }
+
+        #endregion Private Methods
     }
 }

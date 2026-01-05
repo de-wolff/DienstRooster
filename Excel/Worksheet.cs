@@ -5,12 +5,42 @@ namespace ServiceSchedule.Excel
 {
     internal class Worksheet(InteropExcel.Worksheet worksheet) : IDisposable
     {
-        private readonly InteropExcel.Worksheet mWorksheet = worksheet;
-        private readonly Dictionary<string, int> mHeaders = [];
-        public List<string> Headers { get; } = [];
+        #region Private Fields
 
+        private readonly Dictionary<string, int> mHeaders = [];
+        private readonly InteropExcel.Worksheet mWorksheet = worksheet;
         // Cache rows: key = sheet row index (1-based), value = object?[] of column values (0-based)
         private Dictionary<int, object?[]>? mRowCache;
+
+        #endregion Private Fields
+
+        #region Public Properties
+
+        public List<string> Headers { get; } = [];
+
+        #endregion Public Properties
+
+        #region Public Methods
+
+        public void Dispose()
+        {
+            if (mWorksheet != null)
+            {
+                Marshal.FinalReleaseComObject(mWorksheet);
+            }
+        }
+
+        public Row? GetRow(int i)
+        {
+            if (mRowCache != null && mRowCache.TryGetValue(i, out object?[]? values))
+            {
+                return new Row((object?[])values, mHeaders);
+            }
+
+            if (mWorksheet.Rows[i] is not InteropExcel.Range row)
+                return null;
+            return new Row(row, mHeaders);
+        }
 
         public void ReadHeaders()
         {
@@ -34,18 +64,114 @@ namespace ServiceSchedule.Excel
                 } while (!string.IsNullOrEmpty(result));
             }
         }
-
-        public Row? GetRow(int i)
+        public void SetCellDate(string cellname, DateTime date)
         {
-            if (mRowCache != null && mRowCache.TryGetValue(i, out object?[]? values))
+            bool done = false;
+            foreach (InteropExcel.Range range in mWorksheet.Names)
             {
-                return new Row((object?[])values, mHeaders);
+                if (range.Name.Equals(cellname))
+                {
+                    range.Value2 = date;
+                    done = true;
+                }
             }
+            if (!done)
+            {
+                if (mWorksheet.Parent is InteropExcel.Workbook wb)
+                {
+                    foreach (InteropExcel.Name name in wb.Names)
+                    {
+                        if (name.Name.Equals(cellname))
+                        {
+                            InteropExcel.Range range = name.RefersToRange;
+                            range.Value2 = date;
+                            done = true;
+                        }
+                    }
+                }
+            }
+            if (done)
+                mWorksheet.Calculate();
 
-            if (mWorksheet.Rows[i] is not InteropExcel.Range row)
-                return null;
-            return new Row(row, mHeaders);
+            // Invalidate cache when we change values
+            if (mRowCache != null)
+                mRowCache = null;
         }
+
+        #endregion Public Methods
+
+        #region Internal Methods
+
+        internal void AutoFit()
+        {
+            mWorksheet.Columns.AutoFit();
+        }
+
+        internal void Merge(int rowindex, int height, int colindex, int width)
+        {
+            mWorksheet.Range[mWorksheet.Cells[rowindex, colindex], mWorksheet.Cells[rowindex + height - 1, colindex + width - 1]].Merge();
+        }
+
+        internal void MergeHorizontal(int rowindex, int height, int colindex, int width)
+        {
+            for (int i = 0; i < height; i++)
+            {
+                mWorksheet.Range[mWorksheet.Cells[rowindex + i, colindex], mWorksheet.Cells[rowindex + i, colindex + width - 1]].Merge();
+            }
+        }
+
+        internal void MergeVertical(int rowindex, int height, int colindex, int width)
+        {
+            for (int i = 0; i < width; i++)
+            {
+                mWorksheet.Range[mWorksheet.Cells[rowindex, colindex + i], mWorksheet.Cells[rowindex + height - 1, colindex + i]].Merge();
+            }
+        }
+
+        // C#
+        internal void PrintToPdf(string filename)
+        {
+            mWorksheet.PrintOutEx(Type.Missing, Type.Missing, 1, Type.Missing, "Microsoft Print to PDF", true, true, filename);
+        }
+
+        internal void SetColumnWidth(double v)
+        {
+            mWorksheet.Columns.ColumnWidth = v;
+        }
+
+        internal void SetColumnWidth(int index, double v)
+        {
+            if (mWorksheet.Columns[index] is InteropExcel.Range range)
+            {
+                range.ColumnWidth = v;
+                Marshal.ReleaseComObject(range);
+            }
+        }
+
+        internal void SetLines()
+        {
+            var borders = mWorksheet.Columns.Borders;
+            borders.LineStyle = InteropExcel.XlLineStyle.xlContinuous;
+            borders.Weight = InteropExcel.XlBorderWeight.xlThin;
+        }
+
+        internal void SetPrintArea(string header, string footer, bool landScape)
+        {
+            try
+            {
+                mWorksheet.PageSetup.CenterHeader = header;
+                mWorksheet.PageSetup.Orientation = landScape ? InteropExcel.XlPageOrientation.xlLandscape : InteropExcel.XlPageOrientation.xlPortrait;
+                mWorksheet.PageSetup.Zoom = false;
+                mWorksheet.PageSetup.FitToPagesTall = 1;
+                mWorksheet.PageSetup.FitToPagesWide = 1;
+                mWorksheet.PageSetup.CenterFooter = footer;
+            }
+            catch { }
+        }
+
+        #endregion Internal Methods
+
+        #region Private Methods
 
         private void BuildCacheIfNeeded()
         {
@@ -97,113 +223,6 @@ namespace ServiceSchedule.Excel
             }
         }
 
-        public void SetCellDate(string cellname, DateTime date)
-        {
-            bool done = false;
-            foreach (InteropExcel.Range range in mWorksheet.Names)
-            {
-                if (range.Name.Equals(cellname))
-                {
-                    range.Value2 = date;
-                    done = true;
-                }
-            }
-            if (!done)
-            {
-                if (mWorksheet.Parent is InteropExcel.Workbook wb)
-                {
-                    foreach (InteropExcel.Name name in wb.Names)
-                    {
-                        if (name.Name.Equals(cellname))
-                        {
-                            InteropExcel.Range range = name.RefersToRange;
-                            range.Value2 = date;
-                            done = true;
-                        }
-                    }
-                }
-            }
-            if (done)
-                mWorksheet.Calculate();
-
-            // Invalidate cache when we change values
-            if (mRowCache != null)
-                mRowCache = null;
-        }
-
-        public void Dispose()
-        {
-            if (mWorksheet != null)
-            {
-                Marshal.FinalReleaseComObject(mWorksheet);
-            }
-        }
-
-        internal void AutoFit()
-        {
-            mWorksheet.Columns.AutoFit();
-        }
-
-        internal void SetLines()
-        {
-            var borders = mWorksheet.Columns.Borders;
-            borders.LineStyle = InteropExcel.XlLineStyle.xlContinuous;
-            borders.Weight = InteropExcel.XlBorderWeight.xlThin;
-        }
-
-        internal void SetColumnWidth(double v)
-        {   
-            mWorksheet.Columns.ColumnWidth = v; 
-        }
-
-
-        internal void SetColumnWidth(int index, double v)
-        {
-            if (mWorksheet.Columns[index] is InteropExcel.Range range)
-            {
-                range.ColumnWidth = v;
-                Marshal.ReleaseComObject(range);
-            }
-        }
-
-        internal void SetPrintArea(string header, string footer, bool landScape)
-        {
-            try
-            {
-                mWorksheet.PageSetup.CenterHeader = header;
-                mWorksheet.PageSetup.Orientation = landScape ? InteropExcel.XlPageOrientation.xlLandscape : InteropExcel.XlPageOrientation.xlPortrait;
-                mWorksheet.PageSetup.Zoom = false;
-                mWorksheet.PageSetup.FitToPagesTall = 1;
-                mWorksheet.PageSetup.FitToPagesWide = 1;
-                mWorksheet.PageSetup.CenterFooter = footer;
-            }
-            catch { }
-        }
-
-        // C#
-        internal void PrintToPdf(string filename)
-        {
-            mWorksheet.PrintOutEx(Type.Missing, Type.Missing, 1, Type.Missing, "Microsoft Print to PDF", true, true, filename);
-        }
-
-        internal void MergeVertical(int rowindex, int height, int colindex, int width)
-        {
-            for (int i = 0; i < width; i++)
-            {
-                mWorksheet.Range[mWorksheet.Cells[rowindex, colindex + i], mWorksheet.Cells[rowindex + height - 1, colindex + i]].Merge();
-            }
-        }
-
-        internal void MergeHorizontal(int rowindex, int height, int colindex, int width)
-        {
-            for (int i = 0; i < height; i++)
-            {
-                mWorksheet.Range[mWorksheet.Cells[rowindex + i, colindex], mWorksheet.Cells[rowindex + i, colindex + width - 1]].Merge();
-            }
-        }
-        internal void Merge(int rowindex, int height, int colindex, int width)
-        {
-            mWorksheet.Range[mWorksheet.Cells[rowindex, colindex], mWorksheet.Cells[rowindex + height - 1, colindex + width - 1]].Merge();
-        }
+        #endregion Private Methods
     }
 }

@@ -4,10 +4,16 @@ namespace ServiceSchedule.Outlook
 {
     internal class Account
     {
+        #region Private Fields
+
         private readonly InteropOutlook.Account? account;
         private readonly string? mailbox;
-        private readonly InteropOutlook.Recipient? recipient;
         private readonly InteropOutlook.NameSpace mNs;
+        private readonly InteropOutlook.Recipient? recipient;
+
+        #endregion Private Fields
+
+        #region Public Constructors
 
         public Account(InteropOutlook.Account account, InteropOutlook.NameSpace mNs)
         {
@@ -22,11 +28,9 @@ namespace ServiceSchedule.Outlook
             recipient = rec;
         }
 
-        public void SendMail(string to, string subject, string body)
-        {
-            MailItem mail = new(this, subject, body, to);
-            mail.Send(this);
-        }
+        #endregion Public Constructors
+
+        #region Public Methods
 
         public List<Mail> ReadMailbox()
         {
@@ -65,6 +69,16 @@ namespace ServiceSchedule.Outlook
             return mails;
         }
 
+        public void SendMail(string to, string subject, string body)
+        {
+            MailItem mail = new(this, subject, body, to);
+            mail.Send(this);
+        }
+
+        #endregion Public Methods
+
+        #region Internal Methods
+
         internal InteropOutlook.Account? GetAccount()
         {
             return account!;
@@ -79,5 +93,7 @@ namespace ServiceSchedule.Outlook
         {
             return mNs;
         }
+
+        #endregion Internal Methods
     }
 }

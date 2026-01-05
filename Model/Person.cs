@@ -14,31 +14,13 @@ namespace ServiceSchedule.Model
     /// excluded from serialization.</remarks>
     public class Person : IComparable<Person>, IEquatable<Person?>
     {
+        #region Public Fields
+
         public static readonly List<Person> emptypersonenlist = [];
-        internal static  Person Default { get; } = new Person()
-        {
-            Surname = "Default",
-            Abbreviation = "DEF"
-        };
 
-        [JsonIgnore]
-        public static List<Person> EmptyPersonenList
-        { get { return emptypersonenlist; } }
+        #endregion Public Fields
 
-        public string? Title { get; set; }
-        public string? Prefix { get; set; }
-        public string Surname { get; set; }
-        public string Abbreviation { get; init; }
-        public string? Phone { get; set; }
-        public string? Email { get; set; }
-        public Person? Companion { get; set; } = null;
-
-        [JsonIgnore]
-        public string Value => ToString();
-
-        [JsonIgnore]
-        public string Name
-        { get { if (Title == null) return GetName(); else return Title + " " + GetName(); } }
+        #region Public Constructors
 
         public Person()
         {
@@ -46,14 +28,52 @@ namespace ServiceSchedule.Model
             Abbreviation = string.Empty;
         }
 
-        private string GetName()
-        {
-            if (Prefix == null) return Surname; else return Prefix + " " + Surname;
-        }
+        #endregion Public Constructors
 
-        public override string ToString()
+        #region Public Properties
+
+        [JsonIgnore]
+        public static List<Person> EmptyPersonenList
+        { get { return emptypersonenlist; } }
+
+        public string Abbreviation { get; init; }
+
+        public Person? Companion { get; set; } = null;
+
+        public string? Email { get; set; }
+
+        [JsonIgnore]
+        public string Name
+        { get { if (Title == null) return GetName(); else return Title + " " + GetName(); } }
+
+        public string? Phone { get; set; }
+
+        public string? Prefix { get; set; }
+
+        public string Surname { get; set; }
+
+        public string? Title { get; set; }
+
+        [JsonIgnore]
+        public string Value => ToString();
+
+        #endregion Public Properties
+
+        #region Internal Properties
+
+        internal static Person Default { get; } = new Person()
         {
-            return GetName();
+            Surname = "Default",
+            Abbreviation = "DEF"
+        };
+
+        #endregion Internal Properties
+
+        #region Public Methods
+
+        public int CompareTo(Person? other)
+        {
+            return Abbreviation.CompareTo(other?.Abbreviation);
         }
 
         public override bool Equals(object? obj)
@@ -63,21 +83,6 @@ namespace ServiceSchedule.Model
                 return p.Surname == Surname && p.Prefix == Prefix && p.Title == Title;
             }
             return base.Equals(obj);
-        }
-
-        public bool IsCompanionOrSelf(Person? p)
-        {
-            if (p == null) return false;
-            //            if (afkorting == null) return false;
-            //            if (p.afkorting == null) return false;
-            if (Abbreviation.Equals(p.Abbreviation)) return true;
-            if (Companion == null) return false;
-            return p.Abbreviation.Equals(Companion.Abbreviation);
-        }
-
-        public int CompareTo(Person? other)
-        {
-            return Abbreviation.CompareTo(other?.Abbreviation);
         }
 
         public bool Equals(Person? other)
@@ -96,6 +101,25 @@ namespace ServiceSchedule.Model
             return HashCode.Combine(Abbreviation, Title, Prefix, Surname, Phone, Email);
         }
 
+        public bool IsCompanionOrSelf(Person? p)
+        {
+            if (p == null) return false;
+            //            if (afkorting == null) return false;
+            //            if (p.afkorting == null) return false;
+            if (Abbreviation.Equals(p.Abbreviation)) return true;
+            if (Companion == null) return false;
+            return p.Abbreviation.Equals(Companion.Abbreviation);
+        }
+
+        public override string ToString()
+        {
+            return GetName();
+        }
+
+        #endregion Public Methods
+
+        #region Internal Methods
+
         internal void Assign(Person p)
         {
             Title = p.Title;
@@ -104,5 +128,16 @@ namespace ServiceSchedule.Model
             Phone = p.Phone;
             Email = p.Email;
         }
+
+        #endregion Internal Methods
+
+        #region Private Methods
+
+        private string GetName()
+        {
+            if (Prefix == null) return Surname; else return Prefix + " " + Surname;
+        }
+
+        #endregion Private Methods
     }
 }

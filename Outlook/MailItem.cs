@@ -1,18 +1,20 @@
-﻿using Microsoft.Office.Interop.Outlook;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Net;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.IO;
 using InteropOutlook = Microsoft.Office.Interop.Outlook;
-
 
 namespace ServiceSchedule.Outlook
 {
     internal class MailItem
     {
+        #region Private Fields
+
+        private readonly InteropOutlook.MailItem mMail;
+
+        private readonly InteropOutlook.NameSpace mNs;
+
+        #endregion Private Fields
+
+        #region Internal Constructors
+
         internal MailItem(Account account, string subject, string body, string to)
         {
             mNs = account.GetNamespace()!;
@@ -25,6 +27,11 @@ namespace ServiceSchedule.Outlook
             mMail.To = to;
             mMail.Body = body;
         }
+
+        #endregion Internal Constructors
+
+        #region Internal Methods
+
         internal void AddAttachment(string fileName)
         {
             if (File.Exists(fileName))
@@ -47,9 +54,6 @@ namespace ServiceSchedule.Outlook
             mMail.Display();
         }
 
-        private readonly InteropOutlook.NameSpace mNs;
-        private readonly InteropOutlook.MailItem mMail;
-
-
+        #endregion Internal Methods
     }
 }
