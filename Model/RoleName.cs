@@ -47,9 +47,10 @@ namespace ServiceSchedule.Model
             }
         }
 
-        public override Service Service { get; init; }
-
+        public override Service Service { get; set; }
+        [JsonIgnore]
         public override IEnumerable<Person> AvailablePersons => AllPersons;
+
 
         public override IEnumerable<Person> GetPersons()
         { return Person.EmptyPersonenList; }
@@ -68,6 +69,5 @@ namespace ServiceSchedule.Model
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
-
     }
 }

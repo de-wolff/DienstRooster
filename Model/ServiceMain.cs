@@ -166,46 +166,75 @@ namespace ServiceSchedule.Model
                 CreateMode = true;
             }
         }
-
+        internal async Task  AddServiceColumn(DataTable table, string? columnName, Type type)
+        {
+            if ((dispatcher != null) && (dispatcher != Dispatcher.CurrentDispatcher) && false)
+            {
+                await dispatcher.BeginInvoke(() => table.Columns.Add(columnName, type));
+            }
+            else
+            {
+                table.Columns.Add(columnName, type);
+            }
+        }
+        internal async Task<DataTable> CreateTable()
+        {
+            if ((dispatcher != null) && (dispatcher != Dispatcher.CurrentDispatcher) && false)
+            {
+                return await dispatcher.InvokeAsync(() =>
+                {
+                    return new DataTable();
+                });
+            }
+            else
+            {
+                return new DataTable();
+            }
+        }
         internal async Task FillUI()
         {
-            Services.Clear();
+            DataTable table = new();
+
             if (serviceData != null)
             {
-                if (!Services.Columns.Contains(DateColumn))
+                if (!table.Columns.Contains(DateColumn))
                 {
-                    Services.Columns.Add(DateColumn, typeof(Service));
+//                    await AddServiceColumn(table, DateColumn, typeof(Service));
+                    table.Columns.Add(DateColumn, typeof(Service));
                 }
-                if (!Services.Columns.Contains(CommentsColumn))
+                if (!table.Columns.Contains(CommentsColumn))
                 {
-                    Services.Columns.Add(CommentsColumn, typeof(Service));
+//                    await AddServiceColumn(table, CommentsColumn, typeof(Service));
+                    table.Columns.Add(CommentsColumn, typeof(Service));
                 }
                 var roles = serviceData.Roles as IEnumerable<RoleDescription>;
                 foreach (RoleDescription fb in roles.Reverse())
                 {
-                    if (!Services.Columns.Contains(fb.Role) && !fb.Hide)
+                    if (!table.Columns.Contains(fb.Role) && !fb.Hide)
                     {
-                        Services.Columns.Add(fb.Role, fb.GetRoleType());
+                        table.Columns.Add(fb.Role, fb.GetRoleType());
+//                        await AddServiceColumn(table, fb.Role, fb.GetRoleType());
                     }
                 }
+                Services = table;
                 foreach (Service service in serviceData.Services)
                 {
-                    DataRow dataRow = ServiceToRow(service);
-                    if (dispatcher != null)
+                    DataRow dataRow = ServiceToRow(Services, service);
+                    if ((dispatcher != null) && (dispatcher != Dispatcher.CurrentDispatcher))
                     {
                         await dispatcher.BeginInvoke(() => Services.Rows.Add(dataRow));
                     }
                     else
                     {
-                        Services.Rows.Add(dataRow);
+                        table.Rows.Add(dataRow);
                     }
                 }
             }
-        }
+}
 
-        internal DataRow ServiceToRow(Service service)
+        internal static DataRow ServiceToRow(DataTable table, Service service)
         {
-            DataRow dataRow = Services.NewRow();
+            DataRow dataRow = table.NewRow();
             dataRow[DateColumn] = service;
             dataRow[CommentsColumn] = service;
             foreach (Role functie in service.Roles)
@@ -220,7 +249,7 @@ namespace ServiceSchedule.Model
         {
             if (SelectedService != null)
             {
-                int index = Services.Rows.IndexOf(SelectedService.Row);
+                int index = Services!.Rows.IndexOf(SelectedService.Row);
                 if (SelectedService.Row.ItemArray[0] is not Service selectedService) return;
                 int? serviceIndex = serviceData?.Services.IndexOf(selectedService);
                 if (index == -1)
@@ -230,7 +259,7 @@ namespace ServiceSchedule.Model
                 serviceData?.Services.RemoveAt(serviceIndex.Value);
                 serviceData?.Services.Insert(serviceIndex.Value, service);
                 Services.Rows.RemoveAt(index);
-                Services.Rows.InsertAt(ServiceToRow(service), index);
+                Services.Rows.InsertAt(ServiceToRow(Services, service), index);
                 await OnSave();
             }
         }
@@ -415,6 +444,8 @@ namespace ServiceSchedule.Model
             {
                 await Task.Run(async () =>
                 {
+                    if (serviceData == null)
+                        return;
                     using ExcelWrapper excelWrapper = new();
                     using Workbook? wb = excelWrapper.OpenWorkbookWrapper(ExcelFile);
                     ServiceData? newData = wb!.UpdateFromExcel(serviceData, Date.Year, Date.Quarter);
@@ -443,7 +474,7 @@ namespace ServiceSchedule.Model
                 if (dataRow[DateColumn] is Service dienst)
                 {
                     ServiceData?.Services.Remove(dienst);
-                    Services.Rows.Remove(dataRow);
+                    Services!.Rows.Remove(dataRow);
                 }
             }
         }

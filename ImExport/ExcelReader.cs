@@ -1,6 +1,7 @@
 ﻿using ServiceSchedule.Excel;
 using ServiceSchedule.Model;
 using System.Collections.Concurrent;
+using System.Diagnostics;
 
 namespace ServiceSchedule.ImExport
 {
@@ -41,7 +42,7 @@ namespace ServiceSchedule.ImExport
                     rowIndex++;
                 } while (true);
 
-                // Build dictionary for fast lookup when processing excludes
+                // Build dictionary for fast lookup when processing excludes and merges
                 var roleMap = new Dictionary<string, RoleDescription>(StringComparer.OrdinalIgnoreCase);
                 foreach (var rd in roledescriptions)
                 {
@@ -56,6 +57,7 @@ namespace ServiceSchedule.ImExport
                     if (row == null || row.GetString("role") == null)
                         break;
                     string[]? exclude = row.GetString("exclude")?.Split(",");
+                    string[]? merge = row.GetString("merge")?.Split(",");
                     if (exclude != null)
                     {
                         var roleKey = row.GetString("role")?.Trim();
@@ -67,6 +69,20 @@ namespace ServiceSchedule.ImExport
                             if (roleMap.TryGetValue(rk, out RoleDescription? excludeRole))
                             {
                                 description.Exclude.Add(excludeRole);
+                            }
+                        }
+                    }
+                    if (merge != null)
+                    {
+                        var roleKey = row.GetString("role")?.Trim();
+                        if (roleKey == null) { rowIndex++; continue; }
+                        if (!roleMap.TryGetValue(roleKey, out RoleDescription? description)) { rowIndex++; continue; }
+                        foreach (string role in merge)
+                        {
+                            var rk = role.Trim();
+                            if (roleMap.TryGetValue(rk, out RoleDescription? excludeRole))
+                            {
+                                description.Merge.Add(excludeRole);
                             }
                         }
                     }
@@ -279,7 +295,6 @@ namespace ServiceSchedule.ImExport
                             rp.CalculatePersons(persons);
                             role = rp;
                             break;
-
                         case "persons":
                             var rpp = new RolePersons() { RoleDescription = roledescription, Service = service };
                             rpp.CalculatePersons(persons);
@@ -290,6 +305,9 @@ namespace ServiceSchedule.ImExport
                             var rc = new RolePersonsWithCouple() { RoleDescription = roledescription, Service = service };
                             rc.CalculatePersons(persons);
                             role = rc;
+                            break;
+                        case "merged":
+                            role = new RoleMerged() { RoleDescription = roledescription, Service = service };
                             break;
                         case "name":
                             role = new RoleName() { RoleDescription = roledescription, Service = service };
@@ -437,8 +455,8 @@ namespace ServiceSchedule.ImExport
         {
             DateTime startDate = new((int)jaar, (int)((kwartaal - 1) * 3 + 1), 1);
             DateTime endDate = startDate.AddMonths(3).AddDays(-1);
-            List<RoleDescription> jobdescriptions = wb.ReadRoles();
-            List<Person> persons = wb.ReadPersons(jobdescriptions);
+            List<RoleDescription> roledescriptions = wb.ReadRoles();
+            List<Person> persons = wb.ReadPersons(roledescriptions);
             foreach (var p in persons)
             {
                 var existingPerson = serviceData.Persons.Where(per => per.Abbreviation.Equals(p.Abbreviation)).FirstOrDefault();
@@ -453,44 +471,112 @@ namespace ServiceSchedule.ImExport
                     existingPerson.Assign(p);
                 }
             }
-            foreach (var rd in jobdescriptions)
+            foreach (var rd in roledescriptions)
             {
                 var existingRd = serviceData.Roles.Where(r => r.Role.Equals(rd.Role)).FirstOrDefault();
                 if (existingRd != null)
                 {
                     // Update existing role description
-                    existingRd.Assign(rd, serviceData.Persons, serviceData.Roles );
+                    existingRd.Assign(rd, serviceData.Persons, serviceData.Roles);
                 }
                 else
                 {
+                    int index = roledescriptions.IndexOf(rd);
                     rd.UpdatePersons(serviceData.Persons);
                     rd.UpdateRoles(serviceData.Roles);
                     // Add new role description
-                    serviceData.Roles.Add(rd);
+                    Debug.WriteLine($"Role {rd.Role} added");
+
+                    serviceData.Roles.Insert(index, rd);
                 }
             }
 
-            List<Service> services = wb.ReadServices(jobdescriptions, persons, startDate, endDate);
+            List<Service> services = wb.ReadServices(roledescriptions, persons, startDate, endDate);
             foreach (var service in services)
             {
                 var existingService = serviceData.Services.Where(s => s.Date.Date == service.Date.Date).FirstOrDefault();
                 if (existingService != null)
                 {
+                    List<Role> oldRoles = [.. existingService.Roles];
+                    existingService.Roles.Clear();
                     foreach (var role in service.Roles)
                     {
-                        var existingRole = existingService.Roles.Where(r => r.RoleDescription.Role == role.RoleDescription.Role).FirstOrDefault();
-                        if (( existingRole != null )  && (existingRole.RoleDescription.AddedPersons.Count > 0))
+                        var existingRole = oldRoles.Where(r => r.RoleDescription.Role == role.RoleDescription.Role).FirstOrDefault();
+                        if ( existingRole != null )
                         {
-                            existingRole.AllPersons.AddRange(existingRole.RoleDescription.AddedPersons.Select(p=>p.Person));
+                            if (existingRole.RoleDescription.AddedPersons.Count > 0)
+                                existingRole.AllPersons.AddRange(existingRole.RoleDescription.AddedPersons.Select(p=>p.Person));
+                            if (existingRole.GetType() != role.GetType())
+                            {
+
+                                // Replace role with new type
+                                List<Person> allPersons = [..existingRole.AllPersons];
+                                existingService.Roles.Remove(existingRole);
+                                existingRole.RoleDescription.Comment = role.RoleDescription.Comment;
+                                existingRole.RoleDescription.Email = role.RoleDescription.Email;
+                                existingRole.RoleDescription.Hide = role.RoleDescription.Hide;
+                                existingRole.RoleDescription.Necessary = role.RoleDescription.Necessary;
+                                existingRole.RoleDescription.Number = role.RoleDescription.Number;
+                                existingRole.RoleDescription.OnlyIf = role.RoleDescription.OnlyIf;
+                                existingRole.RoleDescription.Type = role.RoleDescription.Type;
+                                role.RoleDescription = existingRole.RoleDescription;
+                                role.AllPersons.Clear();
+                                role.AllPersons.AddRange(allPersons);
+                                existingRole.RoleDescription = serviceData.Roles.Where(r => r.Role == existingRole.RoleDescription.Role).First();
+
+
+                                /*
+                                role.AllPersons.Clear();
+                                role.AllPersons.AddRange(existingRole.AllPersons);
+                                role.RoleDescription.Persons.Clear();
+                                foreach (PersonDescription p in existingRole.RoleDescription.Persons)
+                                {
+                                    role.RoleDescription.Persons.Add(p);
+                                }
+                                role.RoleDescription.Exclude.Clear();
+                                foreach (RoleDescription r in existingRole.RoleDescription.Exclude)
+                                {
+                                    role.RoleDescription.Exclude.Add(r);
+                                }
+                                */
+                                if (role is RolePerson erp)
+                                {
+                                    erp.Person = existingRole.GetPersons().FirstOrDefault();
+
+                                }
+                                else if (role is RolePersons erpp)
+                                {
+                                    erpp.Persons.Clear();
+                                    erpp.Persons.AddRange(existingRole.GetPersons());
+                                }
+                                else if (role is RolePersonsWithCouple erpc)
+                                {
+                                    erpc.Persons.Clear();
+                                    erpc.Persons.AddRange(existingRole.GetPersons());
+                                }
+                                role.Service = existingService;
+                                existingService.Roles.Add(role);
+                            }
+                            else
+                            {
+                                existingRole.RoleDescription = serviceData.Roles.Where(r => r.Role == existingRole.RoleDescription.Role).First();
+                                existingRole.Service = existingService;
+                                existingService.Roles.Add(existingRole);
+                            }
                         }
-                        if (existingRole == null)
+                        else
                         {
+                            int index = service.Roles.IndexOf(role);
                             // Add new role
-                            existingService.Roles.Add(role);
+                            role.Service = existingService;
+                            role.UpdatePersons(serviceData.Persons);
+
+                            existingService.Roles.Insert(index, role);
+                            Debug.WriteLine($"Role {role.RoleDescription.Role} added for service {existingService}");
+
                         }
-                        else if (existingRole.GetType() != role.GetType())
-                        {
-                        }
+
+
                         /*
                         else 
                             existingRole.Assign(role, serviceData.Persons);*/
@@ -499,7 +585,8 @@ namespace ServiceSchedule.ImExport
                 else
                 {
                     // Add new service
-                    serviceData.Services.Add(service);
+                    //                    serviceData.Services.Add(service);
+                    Debug.WriteLine($"Service not added for {service.Date.Date}");
                 }
             }
             return serviceData;

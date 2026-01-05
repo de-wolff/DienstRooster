@@ -1,10 +1,12 @@
-﻿using System.Text.Json.Serialization;
+﻿using System.ComponentModel;
+using System.Text.Json.Serialization;
 
 namespace ServiceSchedule.Model
 {
     [JsonDerivedType(typeof(RoleName), typeDiscriminator: "Name")]
     [JsonDerivedType(typeof(RolePerson), typeDiscriminator: "Person")]
     [JsonDerivedType(typeof(RolePersons), typeDiscriminator: "Persons")]
+    [JsonDerivedType(typeof(RoleMerged), typeDiscriminator: "Roles")]
     [JsonDerivedType(typeof(RolePersonsWithCouple), typeDiscriminator: "CouplePersons")]
     [JsonDerivedType(typeof(RoleBinary), typeDiscriminator: "Value")]
     public abstract class Role
@@ -20,7 +22,7 @@ namespace ServiceSchedule.Model
         /// <summary>
         /// Gets the service associated with the current instance.
         /// </summary>
-        public abstract Service Service { get; init; }
+        public abstract Service Service { get; set; }
         /// <summary>
         /// Gets or sets the collection of all persons available for this role
         /// </summary>
@@ -47,5 +49,18 @@ namespace ServiceSchedule.Model
         /// <returns>An <see cref="IEnumerable{T}"/> containing all available <see cref="Person"/> objects. The collection may be
         /// empty if no persons are present.</returns>
         public abstract IEnumerable<Person> GetPersons();
+        public void UpdatePersons(List<Person> persons)
+        {
+            List<Person> shadow = [..AllPersons];
+            AllPersons.Clear();
+            foreach (var person in shadow)
+            {
+                var p = persons.Where(pr => pr.Abbreviation == person.Abbreviation).FirstOrDefault();
+                if (p != null)
+                { 
+                    AllPersons.Add(p);
+                }
+            }
+        }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using System.CodeDom;
+using System.Diagnostics;
 using System.Text.Json.Serialization;
 
 namespace ServiceSchedule.Model
@@ -42,6 +43,8 @@ namespace ServiceSchedule.Model
 
         // List of roles that can not be assigned together with this role.
         public List<RoleDescription> Exclude { get; set; } = [];
+        // List of roles that should be merged to create this role.
+        public List<RoleDescription> Merge { get; set; } = [];
 
         // List of persons capable for this role description.
         public List<PersonDescription> Persons { get; set; } = [];
@@ -182,25 +185,36 @@ namespace ServiceSchedule.Model
             var p = GetPersonDescription(person);
             if (p == null)
                 return false;
+            if (p.Spare)
+            {
+                return false;
+            }
             if (service.ZondagNr != 0 && p.Sunday == service.ZondagNr)
             {
                 return true;
             }
+            if ((role is RolePersons || p.NoCount) && service.Roles.Any(
+                f => f.GetPersons().Any(pp => person.IsCompanionOrSelf(pp))))
+            {
+                return true;
+            }
+            /*
 
             if (service.Roles.OfType<RolePerson>().Any(f => person.IsCompanionOrSelf(f?.Person)))
             {
                 return true;
             }
             if ((role is RolePersons || p.NoCount) && service.Roles.OfType<RolePersons>().Any(
-                f => f.Persons.Any(pp => p.Person.IsCompanionOrSelf(pp))))
+                f => f.Persons.Any(pp => person.IsCompanionOrSelf(pp))))
             {
                 return true;
             }
             if (service.Roles.OfType<RolePersonsWithCouple>().Any(
-                f => f.Persons.Any(pp => p.Person.IsCompanionOrSelf(pp))))
+                f => f.Persons.Any(pp => person.IsCompanionOrSelf(pp))))
             {
                 return true;
             }
+            */
             return false;
         }
 
@@ -386,6 +400,7 @@ namespace ServiceSchedule.Model
                 "persons" => typeof(RolePersons),
                 "couple" => typeof(RolePersonsWithCouple),
                 "binary" => typeof(RoleBinary),
+                "merged" => typeof(RoleMerged),
                 _ => typeof(RolePerson),
             };
         }
@@ -431,6 +446,22 @@ namespace ServiceSchedule.Model
                 else
                 {
                     this.Exclude.Add(ex);
+                    Debug.WriteLine($"{ex.Role} added to Exclude");
+                }
+            }
+            List<RoleDescription> oldMerges = [.. this.Merge];
+            Merge.Clear();
+            foreach (var mg in oldMerges)
+            {
+                var roleDesc = roles.Where(r => r.Role == mg.Role).FirstOrDefault();
+                if (roleDesc != null)
+                {
+                    this.Merge.Add(roleDesc);
+                }
+                else
+                {
+                    this.Merge.Add(mg);
+                    Debug.WriteLine($"{mg.Role} added to Merge");
                 }
             }
         }

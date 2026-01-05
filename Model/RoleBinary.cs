@@ -36,10 +36,9 @@ namespace ServiceSchedule.Model
             }
         }
 
-        public override Service Service { get; init; }
-
+        public override Service Service { get; set; }
+        [JsonIgnore]
         public override IEnumerable<Person> AvailablePersons => AllPersons;
-
         public RoleBinary()
         {
             Service = Service.Default;
@@ -62,6 +61,5 @@ namespace ServiceSchedule.Model
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
-
     }
 }

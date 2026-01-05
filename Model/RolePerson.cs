@@ -87,8 +87,7 @@ namespace ServiceSchedule.Model
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Modified)));
             }
         }
-
-        private List<Person> GetExcluded()
+        public List<Person> GetExcluded()
         {
             List<Person> excluded = [];
             foreach (var role in Service.Roles)
@@ -106,7 +105,8 @@ namespace ServiceSchedule.Model
             return excluded;
         }
 
-        public override Service Service { get; init; }
+
+        public override Service Service { get; set; }
 
         public override IEnumerable<Person> GetPersons()
         {

@@ -27,7 +27,8 @@ namespace ServiceSchedule.Model
         public List<Person> Persons { get; set; } = [];
 
         [JsonIgnore]
-        public override bool IsFilled => Persons.Count != 0;
+        public override bool IsFilled => Persons.Count >= RoleDescription.Number;
+
 
         public override RoleDescription RoleDescription { get; set; }
         public override List<Person> AllPersons { get; set; } = [];
@@ -76,12 +77,12 @@ namespace ServiceSchedule.Model
             }
         }
 
-        public override Service Service { get; init; }
+        public override Service Service { get; set; }
 
         [JsonIgnore]
         public override IEnumerable<Person> AvailablePersons => AllPersons.Where(p => !GetExcluded().Contains(p));
 
-        private List<Person> GetExcluded()
+        public List<Person> GetExcluded()
         {
             List<Person> excluded = [];
             foreach (var role in Service.Roles)
@@ -107,7 +108,7 @@ namespace ServiceSchedule.Model
 
         public override string ToString()
         {
-            return IsFilled ? string.Join("\n", Persons) : "<onbekend>";
+            return Persons.Count != 0 ? string.Join("\n", Persons) : "<onbekend>";
         }
 
         internal void CalculatePersons(IEnumerable<Person> persons)

@@ -26,8 +26,7 @@ namespace ServiceSchedule.Model
         public List<Person> Persons { get; set; } = [];
 
         [JsonIgnore]
-        public override bool IsFilled => Persons.Count != 0;
-
+        public override bool IsFilled => Persons.Count >= RoleDescription.Number;
         public override RoleDescription RoleDescription { get; set; }
         /// <summary>
         /// Gets or sets the collection of all persons capable for this role.
@@ -90,7 +89,7 @@ namespace ServiceSchedule.Model
             }
         }
 
-        public override Service Service { get; init; }
+        public override Service Service { get; set; }
         /// <summary>
         /// Gets the collection of persons that are currently available, excluding those that have been marked as
         /// excluded because they are in a conflicting role
@@ -100,7 +99,7 @@ namespace ServiceSchedule.Model
         [JsonIgnore]
         public override IEnumerable<Person> AvailablePersons => AllPersons.Where(p => !GetExcluded().Contains(p));
 
-        private List<Person> GetExcluded()
+        public List<Person> GetExcluded()
         {
             List<Person> excluded = [];
             foreach (var role in Service.Roles)
@@ -129,8 +128,8 @@ namespace ServiceSchedule.Model
         }
 
         public override string ToString()
-        {
-            return IsFilled ? string.Join("\n", Persons) : "<onbekend>";
+        {            
+            return Persons.Count != 0 ? string.Join("\n", Persons) : "<onbekend>";
         }
         /// <summary>
         /// Adds each <see cref="Person"/> from the specified collection to the <c>AllPersons</c> list if the person's
