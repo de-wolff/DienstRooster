@@ -5,65 +5,12 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:ServiceSchedule.Model"
         xmlns:helpers="clr-namespace:ServiceSchedule.Helpers"
+        xmlns:model="clr-namespace:ServiceSchedule.Model"
         xmlns:views="clr-namespace:ServiceSchedule.UI.Views"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=local:ServiceMain, IsDesignTimeCreatable=True}"
         Title="{Binding Title}" Height="800" Width="1024">
     <Window.Resources>
-        <helpers:BooleanToVisibilityConverter x:Key="b2vconv" />
-        <helpers:BooleanToInvisibilityConverter x:Key="b2iconv" />
-        <helpers:BooleanToColorConverter x:Key="BConverter" />
-
-        <DataTemplate x:Key="CellTemplate">
-            <TextBlock Text="{Binding StringValue}" Foreground="{Binding Modified, Converter={StaticResource BConverter} }" />
-        </DataTemplate>
-        <DataTemplate x:Key="CellDateTemplate">
-            <TextBlock Text="{Binding}" Foreground="{Binding DateModified, Converter={StaticResource BConverter} }" />
-        </DataTemplate>
-        <DataTemplate x:Key="CellCommentsTemplate">
-            <TextBlock Text="{Binding Comments}"  Foreground="{Binding CommentModified, Converter={StaticResource BConverter} }" />
-        </DataTemplate>
-        <DataTemplate x:Key="CellEditDateTemplate">
-            <views:DateTimePicker SelectedDateTime="{Binding Date}" />
-        </DataTemplate>
-        <DataTemplate x:Key="CellEditCommentsTemplate">
-            <TextBox Text="{Binding Comment}" />
-        </DataTemplate>
-        <DataTemplate x:Key="CellEditRoleNameTemplate">
-            <TextBox Text="{Binding Name}" />
-        </DataTemplate>
-        <DataTemplate x:Key="CellEditRolePersonTemplate">
-            <ComboBox ItemsSource="{Binding AvailablePersons}" SelectedItem="{Binding Person}">
-                <ComboBox.ItemTemplate>
-                    <DataTemplate>
-                        <TextBlock Text="{Binding}" />
-                    </DataTemplate>
-                </ComboBox.ItemTemplate>
-            </ComboBox>
-        </DataTemplate>
-        <DataTemplate x:Key="CellEditRolePersonsTemplate">
-            <ListView ItemsSource="{Binding Container}">
-                <ListView.ItemTemplate>
-                    <DataTemplate>
-                        <ComboBox ItemsSource="{Binding RelativeSource={RelativeSource AncestorType={x:Type ListView}}, Path=DataContext.AvailablePersons}" IsEditable = "True" SelectedValue="{Binding Value}">
-                        </ComboBox>
-                    </DataTemplate>
-                </ListView.ItemTemplate>
-            </ListView>
-        </DataTemplate>
-        <DataTemplate x:Key="CellEditRolePersonsWithCoupleTemplate">
-            <ListView ItemsSource="{Binding Container}">
-                <ListView.ItemTemplate>
-                    <DataTemplate>
-                        <ComboBox ItemsSource="{Binding RelativeSource={RelativeSource AncestorType={x:Type ListView}}, Path=DataContext.AvailablePersons}" IsEditable = "True" SelectedValue="{Binding Value}">
-                        </ComboBox>
-                    </DataTemplate>
-                </ListView.ItemTemplate>
-            </ListView>
-        </DataTemplate>
-        <DataTemplate x:Key="CellEditRoleBinaryTemplate">
-            <TextBox Text="{Binding}" />
-        </DataTemplate>
     </Window.Resources>
 
     <Grid>

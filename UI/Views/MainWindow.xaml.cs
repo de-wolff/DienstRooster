@@ -53,13 +53,12 @@ namespace ServiceSchedule.UI.Views
 
         private void DataGrid_AutoGeneratingColumn(object sender, System.Windows.Controls.DataGridAutoGeneratingColumnEventArgs e)
         {
-            string celleditname = $"CellEdit{e.PropertyType.Name}Template";
             var dtc = new DataGridBoundColumn
             {
                 Header = e.Column.Header,
                 Binding = new System.Windows.Data.Binding(e.PropertyName),
-                CellTemplate = (DataTemplate)Resources["CellTemplate"],
-                CellEditingTemplate = (DataTemplate)Resources[celleditname],
+                CellTemplate = (DataTemplate)Application.Current.Resources["CellRoleTemplate"],
+                CellEditingTemplate = (DataTemplate)Application.Current.Resources["CellEditRoleTemplate"],
                 IsReadOnly = e.Column.IsReadOnly,
                 CanUserReorder = e.Column.CanUserReorder,
             };
@@ -67,13 +66,13 @@ namespace ServiceSchedule.UI.Views
             {
                 if (e.Column.Header.Equals(CommentsColumn))
                 {
-                    dtc.CellTemplate = (DataTemplate)Resources["CellCommentsTemplate"];
-                    dtc.CellEditingTemplate = (DataTemplate)Resources["CellEditCommentsTemplate"];
+                    dtc.CellTemplate = (DataTemplate)Application.Current.Resources["CellCommentsTemplate"];
+                    dtc.CellEditingTemplate = (DataTemplate)Application.Current.Resources["CellEditCommentsTemplate"];
                 }
                 else if (e.Column.Header.Equals(DateColumn))
                 {
-                    dtc.CellTemplate = (DataTemplate)Resources["CellDateTemplate"];
-                    dtc.CellEditingTemplate = (DataTemplate)Resources["CellEditDateTemplate"];
+                    dtc.CellTemplate = (DataTemplate)Application.Current.Resources["CellDateTemplate"];
+                    dtc.CellEditingTemplate = (DataTemplate)Application.Current.Resources["CellEditDateTemplate"];
                 }
             }
             e.Column = dtc;

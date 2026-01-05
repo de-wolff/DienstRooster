@@ -1,6 +1,9 @@
 ﻿<Application x:Class="ServiceSchedule.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:helpers="clr-namespace:ServiceSchedule.Helpers"
+             xmlns:model="clr-namespace:ServiceSchedule.Model"
+             xmlns:views="clr-namespace:ServiceSchedule.UI.Views"
              StartupUri="UI/Views/MainWindow.xaml">
     <Application.Resources>
         <SolidColorBrush x:Key="DarkBrush">#404040</SolidColorBrush>
@@ -50,5 +53,68 @@
         <PathGeometry x:Key="reset">
             M12.63,2C18.16,2 22.64,6.5 22.64,12C22.64,17.5 18.16,22 12.63,22C9.12,22 6.05,20.18 4.26,17.43L5.84,16.18C7.25,18.47 9.76,20 12.64,20A8,8 0 0,0 20.64,12A8,8 0 0,0 12.64,4C8.56,4 5.2,7.06 4.71,11H7.47L3.73,14.73L0,11H2.69C3.19,5.95 7.45,2 12.63,2Z
         </PathGeometry>
+        <DataTemplate DataType="{x:Type model:RoleName}">
+            <TextBox Text="{Binding Name}" />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type model:RolePerson}">
+            <ComboBox ItemsSource="{Binding AvailablePersons}" SelectedItem="{Binding Person}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type model:RolePersons}">
+            <ListView ItemsSource="{Binding Container}">
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <ComboBox ItemsSource="{Binding RelativeSource={RelativeSource AncestorType={x:Type ListView}}, Path=DataContext.AvailablePersons}" IsEditable = "True" SelectedValue="{Binding Value}">
+                        </ComboBox>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type model:RolePersonsWithCouple}">
+            <ListView ItemsSource="{Binding Container}">
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <ComboBox ItemsSource="{Binding RelativeSource={RelativeSource AncestorType={x:Type ListView}}, Path=DataContext.AvailablePersons}" IsEditable = "True" SelectedValue="{Binding Value}">
+                        </ComboBox>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type model:RoleMerged}">
+            <ListView ItemsSource="{Binding Roles}">
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <ContentControl Content="{Binding}" />
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </DataTemplate>
+        <helpers:BooleanToVisibilityConverter x:Key="b2vconv" />
+        <helpers:BooleanToInvisibilityConverter x:Key="b2iconv" />
+        <helpers:BooleanToColorConverter x:Key="BConverter" />
+        <DataTemplate x:Key="CellRoleTemplate">
+            <TextBlock Text="{Binding StringValue}" Foreground="{Binding Modified, Converter={StaticResource BConverter} }" />
+        </DataTemplate>
+        <DataTemplate x:Key="CellEditRoleTemplate">
+            <ContentControl Content="{Binding}" />
+        </DataTemplate>
+        <DataTemplate x:Key="CellDateTemplate">
+            <TextBlock Text="{Binding}" Foreground="{Binding DateModified, Converter={StaticResource BConverter} }" />
+        </DataTemplate>
+        <DataTemplate x:Key="CellCommentsTemplate">
+            <TextBlock Text="{Binding Comments}"  Foreground="{Binding CommentModified, Converter={StaticResource BConverter} }" />
+        </DataTemplate>
+        <DataTemplate x:Key="CellEditDateTemplate">
+            <views:DateTimePicker SelectedDateTime="{Binding Date}" />
+        </DataTemplate>
+        <DataTemplate x:Key="CellEditCommentsTemplate">
+            <TextBox Text="{Binding Comment}" />
+        </DataTemplate>
+
     </Application.Resources>
 </Application>
