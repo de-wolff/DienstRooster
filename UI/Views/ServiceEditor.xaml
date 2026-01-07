@@ -33,7 +33,7 @@
         </ToggleButton>
         <views:DateTimePicker Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" SelectedDateTime="{Binding Date}"  Visibility="{Binding ElementName=ModifyDate, Path=IsChecked, Converter={StaticResource b2vconv}}" Background="White" HorizontalAlignment="Center" />
         <TextBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="5" Text="{Binding Comment}" HorizontalAlignment="Stretch"  TextWrapping="Wrap" />
-        <DataGrid Grid.Row ="3" Grid.Column="1" Grid.ColumnSpan="5"  ItemsSource="{Binding ActiveColumns}" AutoGenerateColumns="False" PreparingCellForEdit="DataGrid_PreparingCellForEdit">
+        <DataGrid Grid.Row ="3" Grid.Column="1" Grid.ColumnSpan="5"  ItemsSource="{Binding ActiveColumns}" AutoGenerateColumns="False">
             <DataGrid.Columns>
                 <DataGridCheckBoxColumn Binding="{Binding Active, Mode=TwoWay}" />
                 <DataGridTextColumn Binding="{Binding Name}" IsReadOnly="True" />

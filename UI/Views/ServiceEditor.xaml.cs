@@ -19,10 +19,6 @@ namespace ServiceSchedule.UI.Views
 
         #region Private Methods
 
-        private void DataGrid_PreparingCellForEdit(object sender, DataGridPreparingCellForEditEventArgs e)
-        {
-        }
-
         private void OK_Click(object sender, RoutedEventArgs e)
         {
             DialogResult = true;
