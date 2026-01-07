@@ -154,18 +154,23 @@ namespace ServiceSchedule.Excel
             {
                 int idx = col - 1;
                 if (idx >= 0 && idx < mCachedValues.Length && mCachedValues[idx] != null)
-                    return mCachedValues[idx]?.ToString();
+                {
+                    var str = mCachedValues[idx]?.ToString();
+                    return string.IsNullOrEmpty(str) ? null : str;
+                }
                 return null;
             }
 
-            string? result = null;
             if (mRow?.Cells[1, col] is not InteropExcel.Range cell)
-                return result;
+                return null;
             try
             {
                 if (cell.Value != null)
-                    result = cell.Value.ToString();
-                return result;
+                {
+                    var str = cell.Value.ToString();
+                    return string.IsNullOrEmpty(str) ? null : str;
+                }
+                return null;
             }
             finally
             {
