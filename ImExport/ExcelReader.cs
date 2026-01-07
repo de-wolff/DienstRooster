@@ -284,15 +284,16 @@ namespace ServiceSchedule.ImExport
                         break;
                     RoleDescription description = new()
                     {
-                        Role = row.GetString("role") ?? "",
-                        Email = row.GetString("email"),
-                        Necessary = row.GetBool("necessary"),
-                        OnlyIf = row.GetString("only on"),
-                        Type = row.GetString("type") ?? "Person",
-                        Sheet = row.GetString("sheet"),
                         Comment = row.GetString("comment"),
+                        Description = row.GetString("description"),
+                        Email = row.GetString("email"),
                         Hide = row.GetBool("hide"),
-                        Number = int.TryParse(row.GetString("number"), out int a) ? a : 1,
+                        Necessary = row.GetBool("necessary"),
+                        Number = int.TryParse(row.GetString("number"), out int a) ? a :1,
+                        OnlyIf = row.GetString("only on"),
+                        Role = row.GetString("role") ?? "",
+                        Sheet = row.GetString("sheet"),
+                        Type = row.GetString("type") ?? "Person",
                     };
                     roledescriptions.Insert(0, description);
                     rowIndex++;

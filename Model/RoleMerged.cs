@@ -4,6 +4,9 @@ using System.Text.Json.Serialization;
 
 namespace ServiceSchedule.Model
 {
+    /// <summary>
+    /// The purpose of this role is to merge multiple roles into one for display purposes.
+    /// </summary>
     internal class RoleMerged : Role, INotifyPropertyChanged
     {
         #region Private Fields
@@ -43,18 +46,6 @@ namespace ServiceSchedule.Model
                 return Roles?.All(r => r.IsFilled) ?? false;
             }
         }
-
-        public override bool Modified
-        {
-            get
-            {
-                return Roles?.Any(r => r.Modified) ?? false;
-            }
-            set
-            {
-            }
-        }
-
         public override RoleDescription RoleDescription { get; set; }
 
         public List<Role>? Roles
@@ -67,6 +58,21 @@ namespace ServiceSchedule.Model
         }
 
         public override Service Service { get; set; }
+        /// <summary>
+        /// Last public property because of side-effects of Json-Deserializer
+        /// </summary>
+        [JsonPropertyName("Modified")]
+        public override bool ZModified
+        {
+            get
+            {
+                return Roles?.Any(r => r.ZModified) ?? false;
+            }
+            set
+            {
+            }
+        }
+
 
         #endregion Public Properties
 
@@ -104,15 +110,20 @@ namespace ServiceSchedule.Model
             {
                 foreach (var role in Roles)
                 {
+                    string append = string.Empty;
+                    if (role.RoleDescription.Description != null)
+                    {
+                        append = superscript[count];
+                        count++;
+                    }
                     foreach (var person in role.GetPersons())
                     {
                         if (yielded.Contains(person))
                             continue;
                         sb.Append($"{person}");
-                        sb.AppendLine(superscript[count]);
+                        sb.AppendLine(append);
                         yielded.Add(person);
                     }
-                    count++;
                 }
             }
 
@@ -122,7 +133,11 @@ namespace ServiceSchedule.Model
         #endregion Public Methods
 
         #region Private Methods
-
+        /// <summary>
+        /// Get all roles that are merged in this role.
+        /// </summary>
+        /// <returns>All roles that are merged in this role</returns>
+        /// <remarks> as a side effect this will propagate property changed events from those roles <remarks>
         private IEnumerable<Role> GetRoles()
         {
             foreach (var rd in RoleDescription.Merge)
@@ -134,7 +149,7 @@ namespace ServiceSchedule.Model
                     {
                         inpc.PropertyChanged += (s, e) =>
                         {
-                            if (e.PropertyName == nameof(Modified) || e.PropertyName == nameof(IsFilled))
+                            if (e.PropertyName == nameof(ZModified) || e.PropertyName == nameof(IsFilled))
                             {
                                 RaisePropertyChanged(e.PropertyName!);
                             }

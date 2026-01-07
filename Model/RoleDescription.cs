@@ -34,6 +34,8 @@ namespace ServiceSchedule.Model
 
         public string? Comment { get; set; }
 
+        // Description for this role.
+        public string? Description { get; set; }
         // Contact email for this role.
         public string? Email { get; set; }
 
@@ -127,7 +129,7 @@ namespace ServiceSchedule.Model
                             while (roleC.Persons.Count < Number);
                         }
                     }
-                    role.Modified = !role.IsFilled;
+                    role.ZModified = !role.IsFilled;
                 }
             }
         }
@@ -157,14 +159,17 @@ namespace ServiceSchedule.Model
 
         internal void Assign(RoleDescription rd, List<Person> persons, List<RoleDescription> roleDescriptions)
         {
-            this.Email = rd.Email;
-            this.Necessary = rd.Necessary;
-            this.OnlyIf = rd.OnlyIf;
-            this.Type = rd.Type;
-            this.Sheet = rd.Sheet;
-            this.Comment = rd.Comment;
+            // Assign properties in alphabetical order
+            this.Comment = rd.Comment;  
+            this.Description = rd.Description;
+            this.Email = rd.Email;      
             this.Hide = rd.Hide;
+            this.Necessary = rd.Necessary;
             this.Number = rd.Number;
+            this.OnlyIf = rd.OnlyIf;
+            this.Sheet = rd.Sheet;
+            this.Type = rd.Type;
+
             List<PersonDescription> oldPersons = [.. this.Persons];
             this.Persons.Clear();
             foreach (var pd in rd.Persons)
@@ -291,23 +296,6 @@ namespace ServiceSchedule.Model
             {
                 return true;
             }
-            /*
-
-            if (service.Roles.OfType<RolePerson>().Any(f => person.IsCompanionOrSelf(f?.Person)))
-            {
-                return true;
-            }
-            if ((role is RolePersons || p.NoCount) && service.Roles.OfType<RolePersons>().Any(
-                f => f.Persons.Any(pp => person.IsCompanionOrSelf(pp))))
-            {
-                return true;
-            }
-            if (service.Roles.OfType<RolePersonsWithCouple>().Any(
-                f => f.Persons.Any(pp => person.IsCompanionOrSelf(pp))))
-            {
-                return true;
-            }
-            */
             return false;
         }
 
