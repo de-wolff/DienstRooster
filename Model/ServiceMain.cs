@@ -271,21 +271,6 @@ namespace ServiceSchedule.Model
             }
         }
 
-        internal async Task<DataTable> CreateTable()
-        {
-            if ((dispatcher != null) && (dispatcher != Dispatcher.CurrentDispatcher) && false)
-            {
-                return await dispatcher.InvokeAsync(() =>
-                {
-                    return new DataTable();
-                });
-            }
-            else
-            {
-                return new DataTable();
-            }
-        }
-
         internal void DeleteDienst()
         {
             if (SelectedService?.Row is DataRow dataRow)
