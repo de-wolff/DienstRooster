@@ -60,6 +60,7 @@ namespace ServiceSchedule.Model
             {
                 _value = value;
                 Modified = true;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(base.StringValue)));
             }
         }
 

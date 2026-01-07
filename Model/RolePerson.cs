@@ -1,4 +1,5 @@
-﻿using System.ComponentModel;
+﻿using Microsoft.Office.Interop.Excel;
+using System.ComponentModel;
 using System.Text.Json.Serialization;
 
 namespace ServiceSchedule.Model
@@ -85,6 +86,8 @@ namespace ServiceSchedule.Model
                 _person = value;
                 ExcludeChanged();
                 Modified = true;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Name)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(base.StringValue)));
             }
         }
 

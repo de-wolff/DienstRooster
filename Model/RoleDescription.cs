@@ -129,7 +129,6 @@ namespace ServiceSchedule.Model
                             while (roleC.Persons.Count < Number);
                         }
                     }
-                    role.Modified = !role.IsFilled;
                 }
             }
         }

@@ -149,6 +149,7 @@ namespace ServiceSchedule.Model
                             if (e.PropertyName == nameof(Modified) || e.PropertyName == nameof(IsFilled))
                             {
                                 RaisePropertyChanged(e.PropertyName!);
+                                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(base.StringValue)));
                             }
                         };
                     }

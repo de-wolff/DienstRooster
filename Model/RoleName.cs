@@ -66,6 +66,7 @@ namespace ServiceSchedule.Model
                 _name = value;
                 Modified = true;
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Name)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(base.StringValue)));
             }
         }
         public override RoleDescription RoleDescription { get; set; }
