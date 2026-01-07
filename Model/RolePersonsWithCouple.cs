@@ -71,6 +71,7 @@ namespace ServiceSchedule.Model
         [JsonIgnore]
         public override bool IsFilled => Persons.Count >= RoleDescription.Number;
 
+        [JsonPropertyOrder(99)]
         public override bool Modified
         {
             get => _modified;

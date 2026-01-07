@@ -45,6 +45,7 @@ namespace ServiceSchedule.Model
         [JsonIgnore]
         public override bool IsFilled => Person != null;
 
+        [JsonPropertyOrder(99)]
         public override bool Modified
         {
             get => _modified;

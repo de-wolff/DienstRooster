@@ -46,6 +46,18 @@ namespace ServiceSchedule.Model
                 return Roles?.All(r => r.IsFilled) ?? false;
             }
         }
+        [JsonPropertyOrder(99)]
+        public override bool Modified
+        {
+            get
+            {
+                return Roles?.Any(r => r.Modified) ?? false;
+            }
+            set
+            {
+            }
+        }
+
         public override RoleDescription RoleDescription { get; set; }
 
         public List<Role>? Roles
@@ -58,21 +70,6 @@ namespace ServiceSchedule.Model
         }
 
         public override Service Service { get; set; }
-        /// <summary>
-        /// Last public property because of side-effects of Json-Deserializer
-        /// </summary>
-        [JsonPropertyName("Modified")]
-        public override bool ZModified
-        {
-            get
-            {
-                return Roles?.Any(r => r.ZModified) ?? false;
-            }
-            set
-            {
-            }
-        }
-
 
         #endregion Public Properties
 
@@ -149,7 +146,7 @@ namespace ServiceSchedule.Model
                     {
                         inpc.PropertyChanged += (s, e) =>
                         {
-                            if (e.PropertyName == nameof(ZModified) || e.PropertyName == nameof(IsFilled))
+                            if (e.PropertyName == nameof(Modified) || e.PropertyName == nameof(IsFilled))
                             {
                                 RaisePropertyChanged(e.PropertyName!);
                             }
